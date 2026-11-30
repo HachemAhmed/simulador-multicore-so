@@ -98,7 +98,7 @@ que mede o burst de cada programa executando o baseline.
 
 ```bash
 baseline/simulador lotes/experimento.lote resultados   # mesmo lote, mesmo formato de CSV
-baseline/simulador                                     # comportamento original (jobs de teste)
+cd baseline && ./simulador && cd ..                    # comportamento original (jobs de teste do baseline)
 ```
 
 ## Reproduzir os experimentos e as figuras do artigo
@@ -109,8 +109,9 @@ make graficos       # 11 gráficos -> artigo/figuras/fig_*.pdf e tabela_resumo.t
 make diagramas      # fluxogramas TikZ -> artigo/figuras/diag_*.pdf
 ```
 
-A simulação é determinística: os CSVs e os PDFs gerados são idênticos aos
-versionados no repositório.
+A simulação é determinística: os CSVs gerados são idênticos aos versionados
+no repositório. Os PDFs também são, desde que compilados com a mesma versão do
+TeX Live.
 
 ## Estrutura
 

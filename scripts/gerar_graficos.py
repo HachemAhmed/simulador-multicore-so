@@ -35,6 +35,7 @@ MOLDURAS = [16, 32, 64, 128, 1024]
 POLITICAS = [("fcfs", "FCFS"), ("sjn", "SJN"), ("rr", "RR"), ("prioridade", "Prioridade")]
 
 PREAMBULO = r"""\documentclass[border=2pt]{standalone}
+\pdftrailerid{}% sem /ID: PDF idêntico em qualquer máquina
 \usepackage[T1]{fontenc}
 \usepackage{mathptmx}
 \usepackage{pgfplots}
