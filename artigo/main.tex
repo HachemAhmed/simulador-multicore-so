@@ -1,0 +1,111 @@
+% =============================================================================
+% Artigo do Trabalho Final de Sistemas Operacionais (CEFET-MG / DECOM-DV)
+% Baseado no template oficial IEEE Conference do Overleaf:
+% https://pt.overleaf.com/latex/templates/ieee-conference-template/grfzhhncsfqn
+%
+% Cada seção fica em secoes/<nome>.tex para que o time edite em paralelo.
+% Antes da entrega, NENHUM \pendente{...} pode sobrar (ver artigo/README.md).
+% =============================================================================
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+% --- Pacotes do template oficial ---------------------------------------------
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+
+% --- Pacotes adicionados pelo time --------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}   % hifenização e nomes (Resumo, Figura, Tabela...)
+\usepackage{algorithm}       % ambiente flutuante para os pseudocódigos
+\usepackage{booktabs}        % tabelas com \toprule, \midrule, \bottomrule
+\usepackage{url}
+\usepackage[hidelinks]{hyperref} % links clicáveis sem caixas coloridas; sempre por último
+
+% --- Tradução dos termos do IEEEtran e do algorithmic ------------------------
+\renewcommand{\IEEEkeywordsname}{Palavras-chave}
+\floatname{algorithm}{Algoritmo}
+\renewcommand{\algorithmicrequire}{\textbf{Entrada:}}
+\renewcommand{\algorithmicensure}{\textbf{Saída:}}
+\renewcommand{\algorithmicend}{\textbf{fim}}
+\renewcommand{\algorithmicif}{\textbf{se}}
+\renewcommand{\algorithmicthen}{\textbf{então}}
+\renewcommand{\algorithmicelse}{\textbf{senão}}
+\renewcommand{\algorithmicfor}{\textbf{para}}
+\renewcommand{\algorithmicforall}{\textbf{para todo}}
+\renewcommand{\algorithmicdo}{\textbf{faça}}
+\renewcommand{\algorithmicwhile}{\textbf{enquanto}}
+\renewcommand{\algorithmicrepeat}{\textbf{repita}}
+\renewcommand{\algorithmicuntil}{\textbf{até que}}
+\renewcommand{\algorithmicreturn}{\textbf{retorne}}
+\renewcommand{\algorithmictrue}{\textbf{verdadeiro}}
+\renewcommand{\algorithmicfalse}{\textbf{falso}}
+
+% --- Marcador de pendência (aparece em vermelho no PDF) -----------------------
+\newcommand{\pendente}[1]{\textcolor{red}{[PENDENTE: #1]}}
+
+% --- Convenção de rótulos -----------------------------------------------------
+% sec:<nome>  fig:<nome>  tab:<nome>  alg:<nome>  eq:<nome>
+% Toda figura, tabela e algoritmo precisa ser citado no texto com \ref{}.
+
+\begin{document}
+
+\title{Simulador de Arquitetura Multicore com Escalonamento de Processos
+e Gerência de Memória Paginada\\
+\pendente{título provisório}}
+
+% TODO: nomes completos e e-mails institucionais de cada autor.
+\author{
+\IEEEauthorblockN{Lucas Roseno}
+\IEEEauthorblockA{\textit{Departamento de Computação (DECOM-DV)} \\
+\textit{CEFET-MG}\\
+Divinópolis, Brasil \\
+\pendente{e-mail}}
+\and
+\IEEEauthorblockN{Luiz Fernando}
+\IEEEauthorblockA{\textit{Departamento de Computação (DECOM-DV)} \\
+\textit{CEFET-MG}\\
+Divinópolis, Brasil \\
+\pendente{e-mail}}
+\and
+\IEEEauthorblockN{Thallys}
+\IEEEauthorblockA{\textit{Departamento de Computação (DECOM-DV)} \\
+\textit{CEFET-MG}\\
+Divinópolis, Brasil \\
+\pendente{e-mail}}
+\and
+\IEEEauthorblockN{Ahmed}
+\IEEEauthorblockA{\textit{Departamento de Computação (DECOM-DV)} \\
+\textit{CEFET-MG}\\
+Divinópolis, Brasil \\
+\pendente{e-mail}}
+}
+
+\maketitle
+
+\begin{abstract}
+\pendente{Resumo de 150 a 250 palavras: problema, o que foi construído
+(n núcleos, 4 escalonadores, paginação com FIFO/LRU), metodologia e principais
+resultados numéricos do multicore em relação ao baseline single-core. Escrever por último.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+sistemas operacionais, multicore, escalonamento de processos,
+gerência de memória, paginação, simulação
+\end{IEEEkeywords}
+
+\input{secoes/introducao}    % #27 Ahmed
+\input{secoes/arquitetura}   % #24 Lucas
+\input{secoes/escalonamento} % #25 Luiz
+\input{secoes/memoria}       % #26 Thallys
+\input{secoes/metodologia}   % #21 Ahmed
+\input{secoes/resultados}    % #28 Ahmed
+\input{secoes/conclusao}     % #29 Ahmed
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
