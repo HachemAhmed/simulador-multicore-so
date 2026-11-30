@@ -70,6 +70,27 @@ main: Config (arquivo + chave=valor) -> ler_lote -> Simulador(config, escalonado
   resultado() -> calcular_metricas -> gravar_metricas (CSV)
 ```
 
+## Escalonamento (decidido em #7–#13)
+
+As 4 políticas têm uma base comum, `EscalonadorOrdenado`. A fila de prontos é
+ordenada por (chave da política, ordem de entrada na fila), e o desempate pela
+ordem de entrada torna tudo determinístico. **No modo preemptivo, ao fim do
+quantum, o processo só cede o núcleo se o melhor da fila deve passar à frente
+dele:**
+
+| Política | Chave (menor sai antes) | Cede o núcleo se o melhor da fila tem... | Consequência com o lote no ciclo 0 |
+|---|---|---|---|
+| FCFS | chegada | chegada estritamente anterior | nunca cede: FCFS é não preemptivo por natureza |
+| SJN | burst restante | burst restante estritamente menor (SRTF) | SRTF = SJN, porque os despachados já são os menores |
+| Prioridade | prioridade (menor = maior) | prioridade maior **ou igual** | rodízio dentro de cada classe |
+| RR | — (só a ordem de entrada) | qualquer um na fila | rodízio clássico; sem quantum, RR = FCFS |
+
+- **Sem aging na Prioridade:** o lote é finito e sem chegadas, então a espera
+  é limitada.
+- **Distribuição (#13):** uma fila global (`FilaProntosCompartilhada`, com
+  mutex) é compartilhada por todos os núcleos. Núcleos livres são atendidos
+  em ordem de id, e processos podem migrar de núcleo após uma preempção.
+
 ## Métricas (definições)
 
 Todos os tempos estão em ciclos.

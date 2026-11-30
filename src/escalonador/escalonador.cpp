@@ -1,19 +1,17 @@
 #include "escalonador.hpp"
-#include "escalonador_mock.hpp"
+#include "fcfs.hpp"
+#include "prioridade.hpp"
+#include "rr.hpp"
+#include "sjn.hpp"
 
-#include <iostream>
-
-// Enquanto as políticas reais não existem, a fábrica devolve o mock e avisa.
-// Cada issue troca a sua linha pela classe real.
 std::unique_ptr<Escalonador> criar_escalonador(const Config& config) {
-    std::cerr << "[aviso] escalonador '" << para_texto(config.escalonador)
-              << "' ainda e o mock (FIFO simples)\n";
+    const bool p = config.preemptivo;
+    const Ciclo q = config.quantum;
     switch (config.escalonador) {
-        case PoliticaEscalonamento::FCFS:       // TODO(#7)
-        case PoliticaEscalonamento::SJN:        // TODO(#8)
-        case PoliticaEscalonamento::RR:         // TODO(#9)
-        case PoliticaEscalonamento::PRIORIDADE: // TODO(#10)
-            break;
+        case PoliticaEscalonamento::FCFS: return std::make_unique<EscalonadorFCFS>(p, q);
+        case PoliticaEscalonamento::SJN: return std::make_unique<EscalonadorSJN>(p, q);
+        case PoliticaEscalonamento::RR: return std::make_unique<EscalonadorRR>(p, q);
+        case PoliticaEscalonamento::PRIORIDADE: return std::make_unique<EscalonadorPrioridade>(p, q);
     }
-    return std::make_unique<EscalonadorMock>(config.preemptivo, config.quantum);
+    throw std::invalid_argument("politica de escalonamento desconhecida");
 }

@@ -1,5 +1,6 @@
 #include "simulador.hpp"
 #include "barramento_nucleo.hpp"
+#include "../escalonador/fila_compartilhada.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -7,7 +8,10 @@
 #include <stdexcept>
 
 Simulador::Simulador(Config config, std::unique_ptr<Escalonador> escalonador, std::unique_ptr<Memoria> memoria)
-    : config_(std::move(config)), escalonador_(std::move(escalonador)), memoria_(std::move(memoria)) {
+    : config_(std::move(config)),
+      // Uma fila de prontos global, protegida por mutex, compartilhada por todos os núcleos (#13).
+      escalonador_(std::make_unique<FilaProntosCompartilhada>(std::move(escalonador))),
+      memoria_(std::move(memoria)) {
     if (config_.nucleos < 1) throw std::invalid_argument("simulador: nucleos deve ser >= 1");
     nucleos_.resize(static_cast<std::size_t>(config_.nucleos));
     for (std::size_t i = 0; i < nucleos_.size(); ++i) nucleos_[i].estatisticas.id = static_cast<int>(i);
