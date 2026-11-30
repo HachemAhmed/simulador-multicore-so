@@ -1,25 +1,25 @@
 % Responsável: Ahmed — issue #29
 \section{Conclusão}\label{sec:conclusao}
 
-Este trabalho estendeu o simulador single-core da disciplina para uma
-arquitetura multicore. O simulador resultante tem $n$ núcleos com CPUs
+Este trabalho estendeu o simulador \emph{single-core} da disciplina para uma
+arquitetura \emph{multicore}. O simulador resultante tem $n$ núcleos com CPUs
 independentes, uma fila de prontos global e uma memória principal paginada
 compartilhada, com endereço de 16 bits (10 bits de bloco e 6 de
 deslocamento) e substituição FIFO ou LRU. Ele implementa as políticas FCFS,
 SJN, Round Robin e Prioridade nos modos não preemptivo e preemptivo, coleta
-as mesmas métricas que o baseline adaptado e executa de forma determinística.
+as mesmas métricas que o \emph{baseline} adaptado e executa de forma determinística.
 A corretude foi verificada por testes automatizados. As políticas de
 substituição reproduzem resultados clássicos da literatura. Em 48
 configurações, cada programa executa exatamente as mesmas instruções que no
-baseline e termina com os mesmos registradores.
+\emph{baseline} e termina com os mesmos registradores.
 
 Os 225 cenários avaliados levam a três conclusões principais:
 \begin{itemize}
   \item \emph{O paralelismo só compensa com memória suficiente.} Com memória
-        folgada, quatro e oito núcleos alcançam speedups de 2,98 e 4,17
-        sobre o baseline. Com as 32 molduras padrão, quatro núcleos elevam o
+        folgada, quatro e oito núcleos alcançam \emph{speedups} de 2,98 e 4,17
+        sobre o \emph{baseline}. Com as 32 molduras padrão, quatro núcleos elevam o
         conjunto de trabalho agregado além da memória, as faltas sobem de 83
-        para 1172, a utilização útil cai para 0,22 e o speedup fica abaixo
+        para 1172, a utilização útil cai para 0,22 e o \emph{speedup} fica abaixo
         de 1. Mais núcleos sem mais memória produzem \emph{thrashing}.
   \item \emph{O escalonador também gerencia a memória.} Sob pressão de
         memória, a principal diferença entre as políticas não está no
@@ -27,9 +27,9 @@ Os 225 cenários avaliados levam a três conclusões principais:
         O SJN, ao intercalar programas grandes e pequenos, termina o lote
         2,6 vezes mais rápido que o FCFS. Com memória folgada, o SJN cumpre
         o papel previsto pela teoria: reduz a espera média em 18\%, à custa
-        de um makespan maior.
-  \item \emph{O custo da preempção é indireto.} Em um lote, o quantum não
-        trouxe benefício em nenhuma política. No RR com quantum de 5 ciclos,
+        de um \emph{makespan} maior.
+  \item \emph{O custo da preempção é indireto.} Em um lote, o \emph{quantum} não
+        trouxe benefício em nenhuma política. No RR com \emph{quantum} de 5 ciclos,
         as trocas de contexto multiplicam-se por mais de 200 e a espera
         média, por 8. O impacto, porém, vem sobretudo das faltas de página
         causadas pelo rodízio, e não do custo de salvar o contexto. O LRU
@@ -38,18 +38,18 @@ Os 225 cenários avaliados levam a três conclusões principais:
 \end{itemize}
 
 As principais limitações são a falta de página que paralisa o núcleo, o
-custo de troca de contexto sem modelagem de \emph{cache}, os bursts exatos
+custo de troca de contexto sem modelagem de \emph{cache}, os \emph{bursts} exatos
 fornecidos ao SJN e o uso de um único lote sintético. Como trabalhos futuros,
 propõem-se:
 \begin{itemize}
   \item implementar a \emph{segmentação} citada no enunciado, isoladamente ou
         combinada com a paginação;
   \item bloquear o processo durante a falta de página, em uma fila de
-        E/S, despachando outro no seu lugar;
+        entrada e saída, despachando outro no seu lugar;
   \item incorporar controle de carga baseado no conjunto de trabalho, para
         limitar a co-execução quando a memória não comporta os processos
         ativos;
-  \item avaliar filas por núcleo com afinidade, estimativas de burst por
+  \item avaliar filas por núcleo com afinidade, estimativas de \emph{burst} por
         média exponencial e envelhecimento na Prioridade com chegadas ao
         longo do tempo.
 \end{itemize}

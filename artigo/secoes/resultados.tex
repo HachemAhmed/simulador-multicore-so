@@ -4,9 +4,9 @@
 
 A Tabela~\ref{tab:resumo} reúne as métricas do cenário de referência (4
 núcleos, 32 molduras, LRU) para as quatro políticas nos dois modos, ao lado do
-baseline. As subseções a seguir separam os três fatores que determinam o
+\emph{baseline}. As subseções a seguir separam os três fatores que determinam o
 desempenho: o número de núcleos, a quantidade de memória e a política de
-escalonamento. Em seguida, analisam o quantum, a substituição de páginas e a
+escalonamento. Em seguida, analisam o \emph{quantum}, a substituição de páginas e a
 distribuição do trabalho entre os núcleos.
 
 \begin{table}[htbp]
@@ -18,17 +18,17 @@ distribuição do trabalho entre os núcleos.
   \input{figuras/tabela_resumo.tex}
 \end{table}
 
-\subsection{Multicore versus baseline: paralelismo e memória}
+\subsection{\emph{Multicore} versus \emph{baseline}: paralelismo e memória}
 
 \begin{figure*}[!t]
   \centering
   \begin{minipage}{0.49\textwidth}\centering
     \includegraphics[width=\linewidth]{figuras/fig_speedup_nucleos.pdf}\\[-1mm]
-    {\footnotesize (a) speedup sobre o baseline}
+    {\footnotesize (a) \emph{speedup} sobre o baseline}
   \end{minipage}\hfill
   \begin{minipage}{0.49\textwidth}\centering
     \includegraphics[width=\linewidth]{figuras/fig_throughput_nucleos.pdf}\\[-1mm]
-    {\footnotesize (b) throughput global}
+    {\footnotesize (b) \emph{throughput} global}
   \end{minipage}
   \caption{Escalabilidade com o número de núcleos (FCFS não preemptivo), com
            memória folgada (1024 molduras, sem substituição) e com a memória
@@ -51,26 +51,26 @@ distribuição do trabalho entre os núcleos.
   \label{fig:utilizacao}
 \end{figure*}
 
-\emph{O custo da paginação.} Com um único núcleo, o multicore é 14\% mais
-lento que o baseline: o makespan é de 27286 contra 23871 ciclos
+\emph{O custo da paginação.} Com um único núcleo, o \emph{multicore} é 14\% mais
+lento que o \emph{baseline}: o \emph{makespan} é de 27286 contra 23871 ciclos
 (Fig.~\ref{fig:nucleos}a, $n=1$). A diferença, de 3415 ciclos, corresponde
 exatamente às faltas de página compulsórias. São 83 faltas, uma por bloco
 lógico do lote, ao custo de 50 ciclos cada, menos os 15 acessos a disco que
-o baseline faz para carregar os \emph{jobs}, mais as 15 trocas de contexto.
-O baseline traz cada programa inteiro de uma vez. A paginação por demanda
+o \emph{baseline} faz para carregar os \emph{jobs}, mais as 15 trocas de contexto.
+O \emph{baseline} traz cada programa inteiro de uma vez. A paginação por demanda
 paga um acesso a disco por bloco tocado. Esse é o preço de poder executar
 programas cujo espaço lógico excede a memória física.
 
 \emph{Com memória folgada, o paralelismo escala.} Com 1024 molduras não há
-substituição, e o makespan cai para 14340, 8001 e 5728 ciclos com 2, 4 e 8
-núcleos. Isso dá speedups de 1,66, 2,98 e 4,17 sobre o baseline, ou 1,90,
-3,41 e 4,76 sobre o multicore de um núcleo. O throughput acompanha essa
-tendência e chega a 2,62 processos por mil ciclos, contra 0,63 do baseline
+substituição, e o \emph{makespan} cai para 14340, 8001 e 5728 ciclos com 2, 4 e 8
+núcleos. Isso dá \emph{speedups} de 1,66, 2,98 e 4,17 sobre o \emph{baseline}, ou 1,90,
+3,41 e 4,76 sobre o \emph{multicore} de um núcleo. O \emph{throughput} \eqref{eq:throughput} acompanha essa
+tendência e chega a 2,62 processos por mil ciclos, contra 0,63 do \emph{baseline}
 (Fig.~\ref{fig:nucleos}b).
 
 O ganho é sublinear, e a razão está na granularidade. A menor unidade de
 trabalho divisível entre os núcleos é o processo inteiro. Com 8 núcleos e 15
-processos, o makespan fica limitado pelo processo mais longo
+processos, o \emph{makespan} fica limitado pelo processo mais longo
 (\texttt{espalhado\_d}, que executa por 4658 ciclos e só começa depois que
 outros terminam), e os demais núcleos ficam ociosos no fim do lote. É uma
 manifestação da lei de Amdahl~\cite{amdahl1967}, em que a parte
@@ -81,8 +81,8 @@ para 0,51 entre 1 e 8 núcleos (Fig.~\ref{fig:utilizacao}a).
 desempenho é idêntico ao da memória folgada, porque o conjunto de trabalho de
 dois processos ainda cabe em 32 molduras e só há as 83 faltas compulsórias. A
 partir de 4 núcleos, porém, as faltas saltam para 1172 com LRU e 1596 com
-FIFO. O makespan volta ao nível do baseline (25851 ciclos, speedup de 0,92) e a
-utilização útil despenca de 0,72 para 0,22 (Fig.~\ref{fig:utilizacao}a).
+FIFO. O \emph{makespan} \eqref{eq:makespan} volta ao nível do \emph{baseline} (25851 ciclos,
+\emph{speedup} de 0,92) e a utilização útil \eqref{eq:utilizacao} despenca de 0,72 para 0,22 (Fig.~\ref{fig:utilizacao}a).
 
 O detalhamento por processo mostra o mecanismo. Com FCFS, os programas
 \texttt{espalhado\_b}, \texttt{\_c} e \texttt{\_d} executam simultaneamente. Os
@@ -98,16 +98,16 @@ processos ativos excede a memória, o sistema passa mais tempo paginando do
 que executando. O ponto central é que \textbf{o número de núcleos eleva o
 grau efetivo de multiprogramação}. Sem mais memória, acrescentar núcleos
 piora o desempenho, em vez de melhorá-lo. A Fig.~\ref{fig:molduras} mostra o
-limiar: com 64 molduras, quatro núcleos já não sofrem thrashing. Com 16
+limiar: com 64 molduras, quatro núcleos já não sofrem \emph{thrashing}. Com 16
 molduras, até um único núcleo sofre (444 faltas), porque o
 \texttt{espalhado\_c} sozinho ocupa 18 blocos.
 
 \emph{A espera melhora mesmo quando o makespan não melhora.} No cenário de
-referência, o tempo médio de espera cai 81\%, de 7886 ciclos no baseline para
+referência, o tempo médio de espera cai 81\%, de 7886 ciclos no \emph{baseline} para
 1496. O motivo é que quatro processos começam ao mesmo tempo. O retorno médio
-cai apenas 27\%, porque o thrashing infla o tempo de execução dos processos
+cai apenas 27\%, porque o \emph{thrashing} infla o tempo de execução dos processos
 grandes. Do ponto de vista do usuário, que espera menos para começar a ser
-atendido, o multicore é vantajoso mesmo sob pressão de memória. Do ponto de
+atendido, o \emph{multicore} é vantajoso mesmo sob pressão de memória. Do ponto de
 vista do sistema, que mede trabalho concluído por ciclo, não é.
 
 \begin{figure*}[!t]
@@ -121,7 +121,7 @@ vista do sistema, que mede trabalho concluído por ciclo, não é.
     {\footnotesize (b) faltas de página (escala logarítmica)}
   \end{minipage}
   \caption{Sensibilidade ao número de molduras (FCFS não preemptivo, LRU). Com
-           memória insuficiente, mais núcleos geram mais faltas e um makespan
+           memória insuficiente, mais núcleos geram mais faltas e um \emph{makespan}
            maior (\emph{thrashing}); a partir de 128 molduras restam apenas as 83
            faltas compulsórias.}
   \label{fig:molduras}
@@ -141,17 +141,17 @@ vista do sistema, que mede trabalho concluído por ciclo, não é.
   \end{minipage}
   \caption{Espera e retorno médios por política no cenário de referência (4
            núcleos, 32 molduras, LRU), nos modos não preemptivo e preemptivo com
-           $q = 20$. A linha tracejada é o baseline.}
+           $q = 20$. A linha tracejada é o \emph{baseline}.}
   \label{fig:politicas}
 \end{figure*}
 
 \emph{Isolando a política.} Com memória folgada (1024 molduras, 4 núcleos), o
 SJN reduz o tempo médio de espera em 18\% em relação ao FCFS, de 1468 para
 1202 ciclos, e o retorno médio de 3286 para 3021. Isso confirma a otimalidade
-do SJN para o tempo médio de espera~\cite{tanenbaum2016}. O makespan, no
+do SJN para o tempo médio de espera~\cite{tanenbaum2016}. O \emph{makespan}, no
 entanto, piora de 8001 para 9196 ciclos. O SJN deixa o processo mais longo
 para o fim, quando os outros núcleos já estão ociosos. Minimizar a espera
-média e minimizar o makespan são objetivos distintos, e o SJN otimiza apenas
+média e minimizar o \emph{makespan} são objetivos distintos, e o SJN otimiza apenas
 o primeiro.
 
 \emph{Com 32 molduras, a política decide a pressão sobre a memória.} No
@@ -166,7 +166,7 @@ de 1172 para 128. A Prioridade obtém um efeito semelhante porque os quatro prog
 localidade estão em níveis de prioridade diferentes (0 a 3) e, por isso, são
 despachados em momentos distintos.
 
-A lição vai além das políticas clássicas. Em um sistema multicore com memória
+A lição vai além das políticas clássicas. Em um sistema \emph{multicore} com memória
 restrita, \textbf{o escalonador atua também como gerente de memória}. Decidir
 quais processos co-executam é decidir o tamanho do conjunto de trabalho
 agregado. É o argumento para o controle de carga baseado no conjunto de
@@ -183,7 +183,7 @@ mantém todos os processos ``vivos'' ao mesmo tempo, o que eleva as faltas para
 Seção~\ref{sec:escalonamento}, FCFS e SJN produzem resultados idênticos nos
 dois modos, e o RR não preemptivo coincide com o FCFS
 (Tabela~\ref{tab:resumo}). Os resultados confirmam que, sem chegadas ao longo
-do tempo, o quantum só altera as políticas cujo critério admite rodízio.
+do tempo, o \emph{quantum} só altera as políticas cujo critério admite rodízio.
 
 \subsection{Preempção e tamanho do quantum}
 
@@ -197,17 +197,17 @@ do tempo, o quantum só altera as políticas cujo critério admite rodízio.
     \includegraphics[width=\linewidth]{figuras/fig_quantum_trocas.pdf}\\[-1mm]
     {\footnotesize (b) trocas de contexto (escala logarítmica)}
   \end{minipage}
-  \caption{Efeito do quantum no RR e na Prioridade (4 núcleos, 32 molduras,
-           LRU). ``Sem quantum'' é o modo não preemptivo.}
+  \caption{Efeito do \emph{quantum} no RR e na Prioridade (4 núcleos, 32 molduras,
+           LRU). ``Sem \emph{quantum}'' é o modo não preemptivo.}
   \label{fig:quantum}
 \end{figure*}
 
-Reduzir o quantum do RR de 100 para 20 e depois para 5 ciclos multiplica as
+Reduzir o \emph{quantum} do RR de 100 para 20 e depois para 5 ciclos multiplica as
 trocas de contexto (295, 1115 e 3547, contra 15 sem preempção) e a espera
 média (2857, 5110 e 12008 ciclos) (Fig.~\ref{fig:quantum}).
 
 O custo \emph{direto} das trocas é pequeno. Com 1 ciclo cada, as 3547 trocas
-do quantum 5 somam menos de 900 ciclos por núcleo, enquanto o makespan
+do \emph{quantum} 5 somam menos de 900 ciclos por núcleo, enquanto o \emph{makespan}
 cresce 13796 ciclos em relação ao modo não preemptivo. O custo dominante é
 \emph{indireto}. O rodízio mantém todos os processos ativos e com blocos
 residentes, as faltas sobem de 1172 para 2430, e cada falta adicional custa 50
@@ -216,13 +216,13 @@ ciclos. Com memória folgada, a mesma configuração (RR, $q=20$) termina em
 
 A conclusão é que o custo real da preempção está na perda de localidade
 causada pelo rodízio, e não no salvamento dos registradores. Em processadores
-reais, o mesmo fenômeno aparece na forma de \emph{cache} e TLB frios após cada
+reais, o mesmo fenômeno aparece na forma de \emph{cache} e TLB (\emph{translation lookaside buffer}) frios após cada
 troca de contexto.
 
 Na Prioridade preemptiva, o efeito é mais contido: 245 trocas e espera de
 1755 ciclos com $q=20$, contra 1420 sem preempção. Isso acontece porque o
 rodízio ocorre apenas dentro de cada classe de prioridade. Para um lote, o
-quantum não trouxe benefício em nenhuma política. A preempção paga pela
+\emph{quantum} não trouxe benefício em nenhuma política. A preempção paga pela
 equidade e pelo tempo de resposta, e essas métricas não são o objetivo de um
 processamento em lote.
 
@@ -261,11 +261,11 @@ Belady~\cite{belady1969}, reproduzida na validação, não aparece no lote: nas
 \subsection{Eficiência por núcleo}
 
 
-A eficiência individual (Fig.~\ref{fig:utilizacao}b) mostra como o tempo de
+A eficiência individual \eqref{eq:eficiencia} (Fig.~\ref{fig:utilizacao}b) mostra como o tempo de
 cada núcleo se divide, e não só o total.
 
 No FCFS, os núcleos 1 a 3 passam cerca de 19400 dos 25851 ciclos parados à
-espera do disco, executando os processos em thrashing. O núcleo~0 fica ocioso
+espera do disco, executando os processos em \emph{thrashing}. O núcleo~0 fica ocioso
 por 18276 ciclos: depois de atender cinco processos, encontra a fila
 vazia enquanto os outros três ainda executam. O resultado são eficiências
 entre 0,18 e 0,27, com um núcleo ocioso e três paginando.
@@ -285,13 +285,13 @@ memória, e não da distribuição.
 \begin{itemize}
   \item \emph{Falta de página bloqueante para o núcleo.} Durante uma falta, o
         núcleo espera o disco em vez de despachar outro processo, como faria
-        um sistema real. Isso aumenta a ociosidade sob thrashing, embora a
+        um sistema real. Isso aumenta a ociosidade sob \emph{thrashing}, embora a
         causa (o conjunto de trabalho agregado) e as tendências observadas
         não dependam dessa escolha.
   \item \emph{Custo de troca de contexto.} Um ciclo é um custo baixo, e não
         há modelagem de \emph{cache} nem de TLB. O custo indireto da
         preempção observado aqui vem apenas da memória paginada.
-  \item \emph{Bursts exatos.} O SJN usa bursts medidos no baseline, isto é,
+  \item \emph{Bursts exatos.} O SJN usa \emph{bursts} medidos no \emph{baseline}, isto é,
         uma previsão perfeita. Com estimativas, como a média exponencial,
         seu desempenho seria inferior.
   \item \emph{Lote sintético único.} Os 15 programas foram desenhados para

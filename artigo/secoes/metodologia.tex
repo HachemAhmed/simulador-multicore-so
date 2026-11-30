@@ -2,7 +2,7 @@
 \section{Metodologia}\label{sec:metodologia}
 
 Esta seção descreve o ambiente, o lote de programas, os cenários e as métricas
-usados para comparar a versão multicore com o baseline single-core. Todos os
+usados para comparar a versão \emph{multicore} com o \emph{baseline} \emph{single-core}. Todos os
 artefatos necessários para reproduzir os resultados estão no repositório:
 o lote é gerado por \texttt{scripts/gerar\_lote.py}, a matriz de cenários é
 executada por \texttt{scripts/rodar\_experimentos.sh} e os gráficos são
@@ -12,9 +12,9 @@ produzidos por \texttt{scripts/gerar\_graficos.py} a partir dos arquivos CSV em
 \subsection{Ambiente e reprodutibilidade}
 
 Os experimentos foram executados em um Intel Core i5-1235U (12 \emph{threads})
-com Ubuntu 26.04 LTS (kernel 7.0), compilando o simulador com g++ 15.2
+com Ubuntu 26.04 LTS (\emph{kernel} 7.0), compilando o simulador com g++ 15.2
 (\texttt{-std=c++17 -O2}). Como todos os tempos são medidos em \emph{ciclos
-simulados}, e não em tempo de relógio, o hardware hospedeiro não influencia os
+simulados}, e não em tempo de relógio, o \emph{hardware} hospedeiro não influencia os
 resultados.
 
 O simulador é determinístico. Há um relógio global e, a cada ciclo, os núcleos
@@ -28,8 +28,8 @@ estimar.
 
 \subsection{Lote de programas}
 
-O lote (Tabela~\ref{tab:lote}) tem 15 programas, os mesmos para o multicore e
-para o baseline. São os três \emph{jobs} originais do baseline, mais doze
+O lote (Tabela~\ref{tab:lote}) tem 15 programas, os mesmos para o \emph{multicore} e
+para o \emph{baseline}. São os três \emph{jobs} originais do \emph{baseline}, mais doze
 programas gerados para a ISA RISC de 16 bits do trabalho anterior, de quatro
 tipos:
 \begin{itemize}
@@ -44,13 +44,13 @@ tipos:
         distante.
 \end{itemize}
 As prioridades variam de 0 (maior) a 3 (menor), com vários processos por nível.
-O burst de cada programa, usado pelo SJN, não é estimado: ele é \emph{medido}
-executando o programa no baseline. Ao todo, o lote ocupa 83 blocos lógicos,
+O \emph{burst} de cada programa, usado pelo SJN, não é estimado: ele é \emph{medido}
+executando o programa no \emph{baseline}. Ao todo, o lote ocupa 83 blocos lógicos,
 mais que as 32 molduras da memória física padrão, o que força a substituição
 de páginas.
 
 \begin{table}[htbp]
-  \caption{Lote de programas dos experimentos (burst em instruções)}\label{tab:lote}
+  \caption{Lote de programas dos experimentos (\emph{burst} em instruções)}\label{tab:lote}
   \centering
   \footnotesize
   \setlength{\tabcolsep}{4pt}
@@ -81,10 +81,10 @@ de páginas.
 
 \subsection{Modelo de custo}
 
-Para que a comparação seja justa, o multicore herda o modelo de custo do
-baseline. Cada acesso à memória principal custa 1~ciclo, inclusive a busca da
-instrução, e cada acesso ao disco custa 50~ciclos. No baseline, o acesso a disco
-ocorre na carga de cada \emph{job}. No multicore, que pagina por demanda, ele
+Para que a comparação seja justa, o \emph{multicore} herda o modelo de custo do
+\emph{baseline}. Cada acesso à memória principal custa 1~ciclo, inclusive a busca da
+instrução, e cada acesso ao disco custa 50~ciclos. No \emph{baseline}, o acesso a disco
+ocorre na carga de cada \emph{job}. No \emph{multicore}, que pagina por demanda, ele
 ocorre em cada falta de página, e não há custo de carga separado. Cada troca
 de contexto (despacho de um processo em um núcleo) custa 1~ciclo. Durante uma
 falta de página o núcleo fica parado à espera do disco: esse tempo conta na
@@ -96,16 +96,16 @@ outro.
 
 Foram executados 225 cenários, divididos em dois grupos.
 
-\emph{Matriz principal} (32 molduras, 129 execuções): o baseline, que é FCFS em
-lote em um núcleo e sem paginação, e o multicore com
+\emph{Matriz principal} (32 molduras, 129 execuções): o \emph{baseline}, que é FCFS em
+lote em um núcleo e sem paginação, e o \emph{multicore} com
 $n \in \{1,2,4,8\}$ núcleos, as políticas FCFS, SJN, RR e Prioridade, a
 substituição FIFO ou LRU e os modos não preemptivo e preemptivo com
-quantum $q \in \{5, 20, 100\}$ ciclos.
+\emph{quantum} $q \in \{5, 20, 100\}$ ciclos.
 
 \emph{Sensibilidade à memória} (96 execuções): o mesmo $n$, a mesma substituição
 e as molduras $m \in \{16, 64, 128, 1024\}$, com FCFS e SJN não preemptivos e
 RR com $q = 20$. Com $m = 1024$, a memória física (64K palavras) iguala a RAM
-do baseline e nenhum bloco é substituído. Esse caso isola o efeito do
+do \emph{baseline} e nenhum bloco é substituído. Esse caso isola o efeito do
 paralelismo do efeito da restrição de memória.
 
 Salvo indicação contrária, o cenário de referência dos gráficos é $n = 4$,
@@ -127,17 +127,17 @@ Os tempos médios de espera e de retorno são as médias de~\eqref{eq:espera}
 e~\eqref{eq:retorno} sobre~$P$.
 
 Para cada núcleo $k$, os ciclos se dividem em trabalho útil $u_k$, espera de
-disco, troca de contexto e ociosidade, cuja soma é o makespan. A partir
+disco, troca de contexto e ociosidade, cuja soma é o \emph{makespan}. A partir
 deles definem-se:
 \begin{align}
   \text{eficiência}_k &= \frac{u_k}{\text{makespan}}, \label{eq:eficiencia}\\
   \text{utilização}   &= \frac{\sum_{k=1}^{N} u_k}{N \cdot \text{makespan}}, \label{eq:utilizacao}\\
   \text{throughput}   &= \frac{|P_{\text{concl.}}|}{\text{makespan}} \times 1000, \label{eq:throughput}
 \end{align}
-em que $P_{\text{concl.}}$ são os processos concluídos sem erro e o throughput é
+em que $P_{\text{concl.}}$ são os processos concluídos sem erro e o \emph{throughput} é
 expresso em processos por mil ciclos. Também são registradas as trocas de
 contexto e as faltas de página. O \emph{speedup} de uma configuração é a razão
-entre o makespan do baseline e o dela.
+entre o \emph{makespan} do \emph{baseline} e o dela.
 
 \subsection{Validação}
 
@@ -149,7 +149,7 @@ Antes dos experimentos, a corretude foi verificada por testes automatizados
         12 no LRU com 3 molduras, além da anomalia de Belady no FIFO;
   \item as métricas conferem com valores calculados à mão;
   \item nas 48 combinações de núcleos, políticas, modos e substituição, cada
-        processo executa exatamente o número de instruções medido no baseline
+        processo executa exatamente o número de instruções medido no \emph{baseline}
         e termina com os mesmos registradores. Isso mostra que preempção,
         migração entre núcleos e substituição de páginas não alteram a
         semântica dos programas.

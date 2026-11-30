@@ -1,14 +1,15 @@
 % Responsável: Lucas — issue #24
 \section{Arquitetura do Simulador}\label{sec:arquitetura}
 
-O ponto de partida é o simulador single-core desenvolvido no trabalho anterior,
+O ponto de partida é o simulador \emph{single-core} desenvolvido no trabalho anterior,
 o \emph{baseline}. Ele é uma máquina RISC com palavra de 16 bits, oito
 registradores de uso geral (R0--R7), contador de programa (PC), registrador de
 instrução (IR) e um conjunto de nove instruções (LOAD, STORE, ADD, SUB, AND,
-OR, BEQ, JUMP e HALT). O baseline executa os programas de um lote em
+OR, BEQ, JUMP e HALT). O \emph{baseline} executa os programas de um lote em
 sequência, cada um até o fim, sobre uma RAM de 64K palavras. A versão
-multicore preserva a ISA, a organização da CPU (unidade de controle, ULA e
-banco de registradores) e o formato dos programas, para que as duas versões
+\emph{multicore} preserva a arquitetura do conjunto de instruções (ISA), a
+organização da unidade central de processamento (CPU), com unidade de
+controle, unidade lógica e aritmética (ULA) e banco de registradores, e o formato dos programas, para que as duas versões
 executem exatamente os mesmos arquivos. O que muda está no nível do sistema
 operacional: múltiplos núcleos, uma fila de prontos compartilhada, preempção
 e memória paginada.
@@ -19,7 +20,7 @@ A Fig.~\ref{fig:arquitetura} mostra os componentes. Cada um dos $n$ núcleos
 tem a sua própria CPU, e todos compartilham dois recursos: a fila de prontos
 global (Seção~\ref{sec:escalonamento}) e a memória principal paginada, única
 para todo o sistema (Seção~\ref{sec:memoria}). A unidade de controle do
-baseline recebeu uma única alteração. Todo acesso à memória passa por um
+\emph{baseline} recebeu uma única alteração. Todo acesso à memória passa por um
 \emph{barramento} ligado ao processo em execução, que recebe \emph{endereços
 lógicos}: a CPU deixou de somar a base física 0x0200 e de atualizar
 contadores globais. É essa indireção que permite a cada núcleo executar um
@@ -37,14 +38,14 @@ custo de cada instrução.
 \subsection{Lote, PCB e admissão}
 
 Antes do início da simulação, o carregador lê do disco um manifesto com o
-caminho, a prioridade e o burst de cada programa. Para cada programa ele cria
+caminho, a prioridade e o \emph{burst} de cada programa. Para cada programa ele cria
 um bloco de controle de processo (PCB) e registra a imagem lógica do processo
 na memória. Todos os processos chegam no ciclo~0. O PCB guarda:
 \begin{itemize}
   \item o identificador e o estado (pronto, executando, finalizado ou
         abortado);
-  \item o contexto de hardware (R0--R7, PC e IR);
-  \item a prioridade, o burst e o número de instruções já executadas;
+  \item o contexto de \emph{hardware} (R0--R7, PC e IR);
+  \item a prioridade, o \emph{burst} e o número de instruções já executadas;
   \item os tempos usados nas métricas (chegada, início, término e ciclos em
         execução);
   \item os contadores de preempções e de faltas de página.
@@ -80,7 +81,7 @@ parte do projeto, e não apenas da simulação.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.88\columnwidth]{figuras/diag_nucleo.pdf}
-  \caption{Passo de um núcleo em um ciclo $t$: preempção ao fim do quantum,
+  \caption{Passo de um núcleo em um ciclo $t$: preempção ao fim do \emph{quantum},
            despacho, execução de uma instrução e término.}
   \label{fig:fluxo-nucleo}
 \end{figure}
@@ -88,7 +89,8 @@ parte do projeto, e não apenas da simulação.
 \subsection{Troca de contexto}
 
 Na preempção, o contexto da CPU (R0--R7, PC e IR) é copiado para o PCB, o
-processo volta ao estado pronto e é reinserido na fila. No despacho, o
+processo volta ao estado pronto e é reinserido na fila, como no modelo de
+processos de Tanenbaum~\cite{tanenbaum2016}. No despacho, o
 contexto é restaurado do PCB. Cada despacho custa um ciclo de troca de
 contexto. Assim, o número de trocas é igual ao número de processos mais o de
 preempções. Como a fila é global, um processo preemptado pode ser retomado em
@@ -98,21 +100,21 @@ executa o mesmo número de instruções.
 
 \subsection{Custo das instruções}
 
-O custo segue o modelo do baseline. Cada acesso à memória custa 1~ciclo,
+O custo segue o modelo do \emph{baseline}. Cada acesso à memória custa 1~ciclo,
 inclusive a busca da instrução: um ADD custa 1~ciclo, e um LOAD ou STORE
 custa 2. Cada falta de página acrescenta 50~ciclos, o custo de um acesso a
-disco no baseline. Durante a falta, o núcleo fica parado à espera do disco.
+disco no \emph{baseline}. Durante a falta, o núcleo fica parado à espera do disco.
 Esse tempo entra na execução do processo, mas é contabilizado à parte do
 trabalho útil do núcleo. Um processo que executa uma instrução inválida ou
 ultrapassa um milhão de instruções é abortado sem interromper o lote, como no
-baseline.
+\emph{baseline}.
 
 \subsection{Coleta de métricas}
 
 Ao final da execução, o simulador acrescenta uma linha por execução, uma por
-processo e uma por núcleo a três arquivos CSV (\texttt{resumo.csv},
+processo e uma por núcleo a três arquivos CSV (valores separados por vírgula: \texttt{resumo.csv},
 \texttt{processos.csv} e \texttt{nucleos.csv}). Uma coluna de rótulo
 identifica a configuração de cada linha. O formato é definido em um único
-módulo, incluído também pelo baseline, de modo que as duas versões produzem
+módulo, incluído também pelo \emph{baseline}, de modo que as duas versões produzem
 arquivos com as mesmas colunas e as mesmas fórmulas
 (Seção~\ref{sec:metodologia}).
