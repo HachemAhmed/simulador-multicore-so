@@ -1,0 +1,16 @@
+# LaTeX (arquivos auxiliares)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Build do simulador
+build/
+/simulador
+baseline/simulador
+baseline/output.dat
