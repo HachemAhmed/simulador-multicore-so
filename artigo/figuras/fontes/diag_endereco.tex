@@ -1,0 +1,26 @@
+% Divisão do endereço lógico e tradução para o endereço físico (seção de memória, issue #26).
+\documentclass[border=2pt]{standalone}
+\input{estilo_diagramas}
+\begin{document}
+\begin{tikzpicture}[x=4.8mm, y=6mm, font=\footnotesize]
+  % Endereço lógico: 16 bits = bloco (10) + deslocamento (6)
+  \node[anchor=east] at (-0.3,0.5) {lógico};
+  \draw[fill=black!10, draw=black!75] (0,0) rectangle (10,1) node[midway] {bloco (10 bits)};
+  \draw[fill=white, draw=black!75] (10,0) rectangle (16,1) node[midway] {desloc.\ (6 bits)};
+  \foreach \b/\x in {15/0.5, 6/9.5, 5/10.5, 0/15.5} \node[font=\scriptsize] at (\x,1.35) {\b};
+
+  % Tabela de blocos do processo
+  \draw[fill=black!4, draw=black!75, rounded corners=1.5pt] (1.5,-3.2) rectangle (8.5,-1.4)
+       node[midway, align=center] {tabela de blocos do processo\\ \scriptsize presente, moldura, M, carga, últ.\ acesso};
+  \draw[seta] (5,0) -- (5,-1.4);
+
+  % Endereço físico: 11 bits = moldura (5) + deslocamento (6)
+  \node[anchor=east] at (4.7,-4.4) {físico};
+  \draw[fill=black!10, draw=black!75] (5,-4.9) rectangle (10,-3.9) node[midway] {moldura (5)};
+  \draw[fill=white, draw=black!75] (10,-4.9) rectangle (16,-3.9) node[midway] {desloc.\ (6)};
+  \draw[seta] (7.5,-3.2) -- (7.5,-3.9);
+  \draw[seta] (13,0) -- (13,-3.9);
+  \node[anchor=east, align=right, font=\scriptsize] at (12.7,-2.3) {copiado\\ sem tradução};
+  \node[font=\scriptsize] at (10.5,-5.4) {físico~$=$~moldura~$\times$~64~$+$~desloc.\quad (32 molduras, 2048 palavras)};
+\end{tikzpicture}
+\end{document}

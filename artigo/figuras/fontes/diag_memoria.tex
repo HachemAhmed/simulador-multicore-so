@@ -1,0 +1,31 @@
+% Fluxograma de um acesso à memória paginada (seção de memória, issue #26).
+\documentclass[border=2pt]{standalone}
+\input{estilo_diagramas}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[terminal] (ini) {\texttt{ler} / \texttt{escrever}(pid, end)};
+  \node[bloco=46mm, below=of ini] (dec) {bloco $\leftarrow$ end $\gg 6$; \ desloc $\leftarrow$ end $\wedge$ 0x3F;\\ adquire o \emph{mutex}};
+  \node[decisao=28mm, below=of dec] (pres) {tabela[bloco] presente?};
+  \node[bloco=46mm, below=of pres] (falta) {\textbf{falta de página} (+50 ciclos ao núcleo)};
+  \node[decisao=28mm, below=of falta] (livre) {há moldura livre?};
+  \node[bloco=46mm, below=of livre] (vitima) {vítima $\leftarrow$ FIFO (menor carga) ou\\ LRU (menor último acesso);
+                                              se modificada, grava na área de troca do dono;
+                                              zera a presença na tabela do dono};
+  \node[bloco=46mm, below=of vitima] (carrega) {copia o bloco da área de troca para a moldura;
+                                                atualiza tabela de blocos e de molduras};
+  \node[bloco=46mm, below=of carrega] (atual) {último acesso $\leftarrow$ $t$ (bit M se escrita);\\
+                                               físico $\leftarrow$ moldura $\times$ 64 + desloc};
+  \node[terminal, below=of atual] (fim) {lê/escreve a palavra; libera o \emph{mutex}};
+
+  \draw[seta] (ini) -- (dec);
+  \draw[seta] (dec) -- (pres);
+  \draw[seta] (pres) -- node[rotulo, right] {não} (falta);
+  \draw[seta] (falta) -- (livre);
+  \draw[seta] (livre) -- node[rotulo, right] {não} (vitima);
+  \draw[seta] (vitima) -- (carrega);
+  \draw[seta] (carrega) -- (atual);
+  \draw[seta] (atual) -- (fim);
+  \draw[seta] (pres.east) -- ++(10mm,0) node[rotulo, above, pos=0.5] {sim} |- (atual.east);
+  \draw[seta] (livre.west) -- ++(-8mm,0) node[rotulo, above, pos=0.5] {sim} |- (carrega.west);
+\end{tikzpicture}
+\end{document}
