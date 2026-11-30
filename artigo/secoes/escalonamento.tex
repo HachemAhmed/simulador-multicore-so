@@ -22,7 +22,7 @@ Com essa organização, nenhum núcleo fica ocioso enquanto houver processo
 pronto, e a carga se balanceia sozinha. O custo é que todos os núcleos
 disputam o mesmo \emph{lock}, e processos preemptados podem migrar de núcleo.
 Filas por núcleo reduziriam essa contenção e preservariam a afinidade de
-cache. Como o simulador não modela \emph{cache}, essa vantagem não se
+\emph{cache}. Como o simulador não modela \emph{cache}, essa vantagem não se
 aplicaria aqui.
 
 \subsection{Fila ordenada comum às quatro políticas}
@@ -54,7 +54,7 @@ três operações.
     \RETURN $p$
     \STATE \textbf{função} \textsc{Preemptar}($p$, $f$)
     \IF{modo não preemptivo \textbf{ou} $f < q$ \textbf{ou} $F = \emptyset$}
-      \RETURN \FALSE \COMMENT{$p$ continua; \emph{quantum} renovado}
+      \RETURN \FALSE \COMMENT{$p$ continua no núcleo}
     \ENDIF
     \STATE $m \leftarrow$ primeiro de $F$ na ordem $(\textsc{Chave}, o)$
     \RETURN \textsc{DeveCeder}($p$, $m$)

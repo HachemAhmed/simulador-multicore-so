@@ -61,9 +61,6 @@ int main(int argc, char* argv[]) {
         gravar_metricas(calcular_metricas(simulador.resultado()), config.dir_saida);
         std::cout << "[ok] metricas gravadas em " << config.dir_saida << "/\n";
         return 0;
-    } catch (const NaoImplementado& e) {
-        std::cerr << "[stub] " << e.what() << '\n';
-        return 2;
     } catch (const std::exception& e) {
         std::cerr << "[erro] " << e.what() << '\n';
         return 1;

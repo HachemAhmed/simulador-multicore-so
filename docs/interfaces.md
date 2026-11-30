@@ -18,8 +18,8 @@ Avise no PR e atualize este documento.**
 | Memória paginada | `src/memoria/` | #14–#17 | Thallys |
 | Baseline | `baseline/` | #18 | Ahmed |
 
-Stubs ainda não implementados lançam `NaoImplementado("#N ...")`, com o número
-da issue responsável. Para encontrá-los: `grep -rn NaoImplementado src`.
+Todos os módulos estão implementados. Os mocks (`EscalonadorMock`,
+`MemoriaMock`) continuam disponíveis para testar um módulo isoladamente.
 
 ## Decisões de projeto
 

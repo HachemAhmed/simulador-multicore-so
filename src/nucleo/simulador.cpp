@@ -62,6 +62,13 @@ void Simulador::executar() {
     Ciclo agora = 0;
     while (restantes_ > 0) {
         for (auto& nucleo : nucleos_) passo(nucleo, agora); // ordem fixa de id: determinismo
+        // Invariante: processo não terminado está na fila ou em um núcleo. Se não
+        // estiver em lugar nenhum, falha com mensagem em vez de girar para sempre.
+        const bool algum_ocupado = std::any_of(nucleos_.begin(), nucleos_.end(),
+                                               [](const Nucleo& n) { return n.processo != nullptr; });
+        if (restantes_ > 0 && !algum_ocupado && escalonador_->vazio()) {
+            throw std::logic_error("simulador: processos pendentes fora da fila e dos nucleos");
+        }
         agora = proximo_ciclo(agora);
     }
 

@@ -11,6 +11,8 @@
 #include "metricas/formato_csv.hpp"
 #include "verifica.hpp"
 
+#include <filesystem>
+
 #include <cstdio>
 #include <fstream>
 #include <iostream>
@@ -126,6 +128,7 @@ static void testa_formato_csv() {
 }
 
 int main() {
+    std::filesystem::create_directories("build"); // arquivos temporários dos testes
     testa_decomposicao_endereco();
     testa_config();
     testa_escalonador_mock();
