@@ -87,9 +87,23 @@ Divinópolis, Brasil \\
 \maketitle
 
 \begin{abstract}
-\pendente{Resumo de 150 a 250 palavras: problema, o que foi construído
-(n núcleos, 4 escalonadores, paginação com FIFO/LRU), metodologia e principais
-resultados numéricos do multicore em relação ao baseline single-core. Escrever por último.}
+Este trabalho estende um simulador single-core de uma máquina RISC de 16 bits
+para uma arquitetura multicore. Na versão estendida, $n$ núcleos compartilham
+uma fila de prontos global e uma memória principal paginada, com endereço de
+16 bits dividido em 10 bits de bloco e 6 de deslocamento, e substituição FIFO
+ou LRU. São implementados os escalonadores FCFS, SJN, Round Robin e
+Prioridade, nos modos não preemptivo e preemptivo com quantum, com troca de
+contexto completa e execução determinística. Em 225 cenários, que variam
+núcleos, políticas, quantum, substituição e número de molduras, o multicore é
+comparado ao baseline com as mesmas métricas e o mesmo lote de programas. Com
+memória suficiente, oito núcleos alcançam speedup de 4,17. Com 32 molduras,
+porém, quatro núcleos elevam o conjunto de trabalho agregado além da memória
+física: as faltas de página crescem 14 vezes e o speedup cai abaixo de 1
+(\emph{thrashing}). Sob essa pressão, a escolha de quais processos co-executam
+pesa mais que o critério de cada política, e o SJN termina o lote 2,6 vezes
+mais rápido que o FCFS. Em um lote, a preempção não traz benefício e seu custo
+vem principalmente das faltas de página induzidas pelo rodízio, que o LRU
+reduz em até 90\% em relação ao FIFO.
 \end{abstract}
 
 \begin{IEEEkeywords}

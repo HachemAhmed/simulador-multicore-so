@@ -17,10 +17,10 @@ Convenções visuais (impressão IEEE, possivelmente em tons de cinza):
   - um único eixo y por gráfico; grade discreta; vírgula decimal (pt-BR).
 """
 import csv
+import os
 import pathlib
 import shutil
 import subprocess
-import tempfile
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 RESULTADOS = RAIZ / "resultados"
@@ -237,18 +237,18 @@ def tabela_resumo():
         "% Gerado por scripts/gerar_graficos.py: nao editar a mao.",
         f"% Cenario de referencia: {N_REF} nucleos, {MOLDURAS_REF} molduras, {SUBST_REF.upper()}; "
         "envolver num ambiente table com \\caption.",
-        "\\begin{tabular}{@{}llrrrrr@{}}",
+        "\\begin{tabular}{@{}lrrrrr@{}}",
         "\\toprule",
-        "Versão & Política & Makespan & Espera & Retorno & Trocas & Faltas \\\\",
+        "Configuração & Makesp. & Espera & Retorno & Trocas & Faltas \\\\",
         "\\midrule",
-        f"Baseline & FCFS (lote) & {int(valor(BASELINE, 'makespan'))} & {valor(BASELINE, 'espera_media'):.0f} & "
+        f"Baseline (FCFS, 1 núcleo) & {int(valor(BASELINE, 'makespan'))} & {valor(BASELINE, 'espera_media'):.0f} & "
         f"{valor(BASELINE, 'retorno_medio'):.0f} & {BASELINE['trocas_contexto']} & -- \\\\",
     ]
     for q, modo in [(None, "NP"), (Q_REF, f"P, q={Q_REF}")]:
         linhas_tab.append("\\midrule")
         for p, rot in POLITICAS:
             r = execucao(escalonador=p, quantum=q)
-            linhas_tab.append(f"Multicore & {rot} ({modo}) & {r['makespan']} & {valor(r, 'espera_media'):.0f} & "
+            linhas_tab.append(f"{rot} ({modo}) & {r['makespan']} & {valor(r, 'espera_media'):.0f} & "
                               f"{valor(r, 'retorno_medio'):.0f} & {r['trocas_contexto']} & {r['faltas_pagina']} \\\\")
     linhas_tab += ["\\bottomrule", "\\end{tabular}"]
     (FIGURAS / "tabela_resumo.tex").write_text("\n".join(linhas_tab) + "\n")
@@ -258,11 +258,16 @@ def compilar(nomes):
     if not shutil.which("pdflatex"):
         print("pdflatex nao encontrado: fontes geradas em artigo/figuras/fontes/, PDFs nao compilados")
         return
-    with tempfile.TemporaryDirectory() as tmp:
+    # Diretório de compilação FIXO (o /ID do PDF depende do caminho de saída).
+    tmp = RAIZ / "build" / "figuras"
+    tmp.mkdir(parents=True, exist_ok=True)
+    if True:
         for nome in nomes:
             r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error",
                                 f"-output-directory={tmp}", str(FONTES / f"{nome}.tex")],
-                               capture_output=True, text=True)
+                               capture_output=True, text=True,
+                               # data fixa: PDFs idênticos byte a byte entre execuções (sem diffs espúrios no git)
+                               env={**os.environ, "SOURCE_DATE_EPOCH": "1764460800", "FORCE_SOURCE_DATE": "1"})
             if r.returncode != 0:
                 raise SystemExit(f"falha ao compilar {nome}:\n{r.stdout[-2000:]}")
             shutil.copy(pathlib.Path(tmp) / f"{nome}.pdf", FIGURAS / f"{nome}.pdf")
