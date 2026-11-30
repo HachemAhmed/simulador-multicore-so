@@ -1,0 +1,7 @@
+# Lote de exemplo com os 3 jobs do baseline. O lote dos experimentos é a issue #19.
+# Formato: programa  prioridade  burst_estimado
+#   prioridade: MENOR valor = MAIOR prioridade
+#   burst_estimado: instruções executadas (medidas no baseline: ./simulador em baseline/)
+programas/job1_soma.txt    2   5
+programas/job2_vetor.txt   1   6
+programas/job3_loop.txt    0   17
