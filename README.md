@@ -27,8 +27,8 @@ O artigo (modelo IEEE) está em [`artigo/`](artigo/README.md).
 | Nome | GitHub |
 |---|---|
 | Lucas Roseno Medeiros Araújo | [@Lucas-Roseno](https://github.com/Lucas-Roseno) |
-| Luiz Fernando | [@LuizFernandosq](https://github.com/LuizFernandosq) |
-| Thallys | [@Thallys-Lamounier](https://github.com/Thallys-Lamounier) |
+| Luiz Fernando dos Santos Queiroz | [@LuizFernandosq](https://github.com/LuizFernandosq) |
+| Thallys Lamounier | [@Thallys-Lamounier](https://github.com/Thallys-Lamounier) |
 | Ahmed Amer Hachem | [@HachemAhmed](https://github.com/HachemAhmed) |
 
 ## Pré-requisitos
