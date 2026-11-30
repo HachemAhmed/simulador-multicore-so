@@ -41,7 +41,8 @@ void imprimir(const Config& c) {
     std::cout << "[config] rotulo=" << c.rotulo << " nucleos=" << c.nucleos
               << " escalonador=" << para_texto(c.escalonador)
               << " preemptivo=" << (c.preemptivo ? "sim" : "nao") << " quantum=" << c.quantum
-              << " substituicao=" << para_texto(c.substituicao) << " lote=" << c.lote << '\n';
+              << " substituicao=" << para_texto(c.substituicao) << " molduras=" << c.molduras
+              << " lote=" << c.lote << '\n';
 }
 
 } // namespace
@@ -52,7 +53,7 @@ int main(int argc, char* argv[]) {
         imprimir(config);
 
         const std::vector<EntradaLote> lote = ler_lote(config.lote);
-        auto memoria = std::make_unique<MemoriaPaginada>(criar_politica_substituicao(config.substituicao));
+        auto memoria = std::make_unique<MemoriaPaginada>(criar_politica_substituicao(config.substituicao), config.molduras);
         Simulador simulador(config, criar_escalonador(config), std::move(memoria));
 
         simulador.carregar_lote(lote); // todo o lote entra no ciclo 0; depois disso, nenhum processo novo

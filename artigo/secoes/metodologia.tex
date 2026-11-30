@@ -1,28 +1,156 @@
 % Responsável: Ahmed — issue #21
-% Pode ser escrita a partir do design, sem esperar a implementação.
 \section{Metodologia}\label{sec:metodologia}
 
-\pendente{ambiente experimental: máquina, SO, compilador e flags.}
+Esta seção descreve o ambiente, o lote de programas, os cenários e as métricas
+usados para comparar a versão multicore com o baseline single-core. Todos os
+artefatos necessários para reproduzir os resultados estão no repositório:
+o lote é gerado por \texttt{scripts/gerar\_lote.py}, a matriz de cenários é
+executada por \texttt{scripts/rodar\_experimentos.sh} e os gráficos são
+produzidos por \texttt{scripts/gerar\_graficos.py} a partir dos arquivos CSV em
+\texttt{resultados/}.
 
-\pendente{lote de programas de teste (Tabela~\ref{tab:lote}).}
+\subsection{Ambiente e reprodutibilidade}
 
-\pendente{matriz de cenários: multicore $\times$ baseline, preemptivo $\times$
-não preemptivo, 4 escalonadores, FIFO $\times$ LRU, valores de quantum e de
-número de núcleos.}
+Os experimentos foram executados em um Intel Core i5-1235U (12 \emph{threads})
+com Ubuntu 26.04 LTS (kernel 7.0), compilando o simulador com g++ 15.2
+(\texttt{-std=c++17 -O2}). Como todos os tempos são medidos em \emph{ciclos
+simulados}, e não em tempo de relógio, o hardware hospedeiro não influencia os
+resultados.
 
-\pendente{definição formal das métricas (equações numeradas).}
+O simulador é determinístico. Há um relógio global e, a cada ciclo, os núcleos
+são visitados em ordem fixa de identificador. Todos os empates (na fila de
+prontos e na escolha da moldura vítima) são resolvidos por critérios fixos, e
+nenhum processo é admitido após o início da execução. Assim, a mesma entrada e a
+mesma configuração produzem arquivos de saída idênticos, o que é verificado
+automaticamente nos testes. Por isso, \textbf{cada cenário é executado uma única
+vez}: repetições produziriam exatamente os mesmos valores, e não há variância a
+estimar.
 
-\pendente{justificativa de uma execução por cenário: a simulação é determinística.}
+\subsection{Lote de programas}
 
-% Modelo de tabela (booktabs; no IEEEtran a legenda da tabela vem ANTES dela):
-% \begin{table}[htbp]
-%   \caption{Lote de programas de teste}\label{tab:lote}
-%   \centering
-%   \begin{tabular}{lrrr}
-%     \toprule
-%     Programa & Burst & Prioridade & Blocos \\
-%     \midrule
-%     p1 & 0 & 0 & 0 \\
-%     \bottomrule
-%   \end{tabular}
-% \end{table}
+O lote (Tabela~\ref{tab:lote}) tem 15 programas, os mesmos para o multicore e
+para o baseline. São os três \emph{jobs} originais do baseline, mais doze
+programas gerados para a ISA RISC de 16 bits do trabalho anterior, de quatro
+tipos:
+\begin{itemize}
+  \item \emph{CPU-bound}: laços com muitas operações na ULA e poucos acessos a
+        dados (2 blocos lógicos);
+  \item \emph{localidade}: laços que leem e escrevem sempre as mesmas variáveis
+        (alta localidade de referência);
+  \item \emph{sem localidade}: o corpo do laço salta por 8 a 14 blocos de
+        código distantes e acessa dados em três blocos distintos, enquanto o
+        teste do laço, no bloco~0, é usado a cada iteração;
+  \item \emph{misto}: um trecho CPU-bound e um trecho de dados em um bloco
+        distante.
+\end{itemize}
+As prioridades variam de 0 (maior) a 3 (menor), com vários processos por nível.
+O burst de cada programa, usado pelo SJN, não é estimado: ele é \emph{medido}
+executando o programa no baseline. Ao todo, o lote ocupa 83 blocos lógicos,
+mais que as 32 molduras da memória física padrão, o que força a substituição
+de páginas.
+
+\begin{table}[htbp]
+  \caption{Lote de programas dos experimentos (burst em instruções)}\label{tab:lote}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    Programa & Tipo & Prior. & Burst & Blocos \\
+    \midrule
+    job1\_soma   & curto          & 2 & 5    & 1  \\
+    job2\_vetor  & curto          & 1 & 6    & 1  \\
+    job3\_loop   & curto          & 0 & 17   & 1  \\
+    cpu\_a       & CPU-bound      & 2 & 525  & 2  \\
+    cpu\_b       & CPU-bound      & 1 & 885  & 2  \\
+    cpu\_c       & CPU-bound      & 3 & 2255 & 2  \\
+    local\_a     & localidade     & 1 & 665  & 2  \\
+    local\_b     & localidade     & 2 & 1325 & 2  \\
+    local\_c     & localidade     & 3 & 2205 & 2  \\
+    espalhado\_a & sem localidade & 0 & 1085 & 12 \\
+    espalhado\_b & sem localidade & 1 & 1765 & 14 \\
+    espalhado\_c & sem localidade & 2 & 1505 & 18 \\
+    espalhado\_d & sem localidade & 3 & 2605 & 16 \\
+    misto\_a     & misto          & 0 & 1305 & 4  \\
+    misto\_b     & misto          & 2 & 915  & 4  \\
+    \midrule
+    \multicolumn{3}{@{}l}{Total} & 17068 & 83 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Modelo de custo}
+
+Para que a comparação seja justa, o multicore herda o modelo de custo do
+baseline. Cada acesso à memória principal custa 1~ciclo, inclusive a busca da
+instrução, e cada acesso ao disco custa 50~ciclos. No baseline, o acesso a disco
+ocorre na carga de cada \emph{job}. No multicore, que pagina por demanda, ele
+ocorre em cada falta de página, e não há custo de carga separado. Cada troca
+de contexto (despacho de um processo em um núcleo) custa 1~ciclo. Durante uma
+falta de página o núcleo fica parado à espera do disco: esse tempo conta na
+execução do processo, mas não como trabalho útil do núcleo. Essa é uma
+simplificação, porque um sistema real bloquearia o processo e despacharia
+outro.
+
+\subsection{Cenários experimentais}
+
+Foram executados 225 cenários, divididos em dois grupos.
+
+\emph{Matriz principal} (32 molduras, 129 execuções): o baseline, que é FCFS em
+lote em um núcleo e sem paginação, e o multicore com
+$n \in \{1,2,4,8\}$ núcleos, as políticas FCFS, SJN, RR e Prioridade, a
+substituição FIFO ou LRU e os modos não preemptivo e preemptivo com
+quantum $q \in \{5, 20, 100\}$ ciclos.
+
+\emph{Sensibilidade à memória} (96 execuções): o mesmo $n$, a mesma substituição
+e as molduras $m \in \{16, 64, 128, 1024\}$, com FCFS e SJN não preemptivos e
+RR com $q = 20$. Com $m = 1024$, a memória física (64K palavras) iguala a RAM
+do baseline e nenhum bloco é substituído. Esse caso isola o efeito do
+paralelismo do efeito da restrição de memória.
+
+Salvo indicação contrária, o cenário de referência dos gráficos é $n = 4$,
+$m = 32$, LRU e $q = 20$.
+
+\subsection{Métricas}
+
+Seja $P$ o conjunto de processos do lote, todos com chegada $a_i = 0$, e
+$N$ o número de núcleos. Para cada processo $i$, com término $f_i$ e $e_i$
+ciclos ocupando um núcleo (instruções e espera de disco), seguem as definições
+clássicas de~\cite{tanenbaum2016}:
+\begin{align}
+  \text{retorno}_i &= f_i - a_i, \label{eq:retorno}\\
+  \text{espera}_i  &= \text{retorno}_i - e_i, \label{eq:espera}\\
+  \text{makespan}  &= \max_{i \in P} f_i. \label{eq:makespan}
+\end{align}
+A espera inclui o tempo na fila de prontos e a sobrecarga de troca de contexto.
+Os tempos médios de espera e de retorno são as médias de~\eqref{eq:espera}
+e~\eqref{eq:retorno} sobre~$P$.
+
+Para cada núcleo $k$, os ciclos se dividem em trabalho útil $u_k$, espera de
+disco, troca de contexto e ociosidade, cuja soma é o makespan. A partir
+deles definem-se:
+\begin{align}
+  \text{eficiência}_k &= \frac{u_k}{\text{makespan}}, \label{eq:eficiencia}\\
+  \text{utilização}   &= \frac{\sum_{k=1}^{N} u_k}{N \cdot \text{makespan}}, \label{eq:utilizacao}\\
+  \text{throughput}   &= \frac{|P_{\text{concl.}}|}{\text{makespan}} \times 1000, \label{eq:throughput}
+\end{align}
+em que $P_{\text{concl.}}$ são os processos concluídos sem erro e o throughput é
+expresso em processos por mil ciclos. Também são registradas as trocas de
+contexto e as faltas de página. O \emph{speedup} de uma configuração é a razão
+entre o makespan do baseline e o dela.
+
+\subsection{Validação}
+
+Antes dos experimentos, a corretude foi verificada por testes automatizados
+(\texttt{make test}):
+\begin{itemize}
+  \item as políticas de substituição reproduzem os resultados clássicos da
+        sequência de referência de~\cite{silberschatz2018}: 15 faltas no FIFO e
+        12 no LRU com 3 molduras, além da anomalia de Belady no FIFO;
+  \item as métricas conferem com valores calculados à mão;
+  \item nas 48 combinações de núcleos, políticas, modos e substituição, cada
+        processo executa exatamente o número de instruções medido no baseline
+        e termina com os mesmos registradores. Isso mostra que preempção,
+        migração entre núcleos e substituição de páginas não alteram a
+        semântica dos programas.
+\end{itemize}

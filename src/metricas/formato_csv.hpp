@@ -44,6 +44,7 @@ struct LinhaResumo {
     double throughput = 0;
     uint64_t trocas_contexto = 0;
     uint64_t faltas_pagina = 0;
+    uint32_t molduras = 0;     ///< molduras físicas; 0 = sem paginação (baseline)
 };
 
 struct LinhaProcesso {
@@ -67,7 +68,8 @@ struct LinhaProcesso {
 struct LinhaNucleo {
     std::string rotulo;
     int nucleo = 0;
-    uint64_t ciclos_ocupado = 0;
+    uint64_t ciclos_ocupado = 0;          ///< trabalho útil
+    uint64_t ciclos_disco = 0;            ///< parado à espera do disco
     uint64_t ciclos_troca_contexto = 0;
     uint64_t ciclos_ocioso = 0;
     double eficiencia = 0;
@@ -79,12 +81,12 @@ namespace formato_csv {
 
 inline const char* const CABECALHO_RESUMO =
     "rotulo,versao,lote,nucleos,escalonador,modo,quantum,substituicao,processos,makespan,"
-    "espera_media,retorno_medio,utilizacao_cpu,throughput,trocas_contexto,faltas_pagina";
+    "espera_media,retorno_medio,utilizacao_cpu,throughput,trocas_contexto,faltas_pagina,molduras";
 inline const char* const CABECALHO_PROCESSOS =
     "rotulo,pid,nome,prioridade,burst_estimado,instrucoes,chegada,inicio,termino,execucao,"
     "espera,retorno,preempcoes,faltas_pagina,erro";
 inline const char* const CABECALHO_NUCLEOS =
-    "rotulo,nucleo,ciclos_ocupado,ciclos_troca_contexto,ciclos_ocioso,eficiencia,"
+    "rotulo,nucleo,ciclos_ocupado,ciclos_disco,ciclos_troca_contexto,ciclos_ocioso,eficiencia,"
     "processos_atendidos,trocas_contexto";
 
 inline std::string decimal(double v) {
@@ -98,7 +100,7 @@ inline std::string para_csv(const LinhaResumo& l) {
     s << l.rotulo << ',' << l.versao << ',' << l.lote << ',' << l.nucleos << ',' << l.escalonador << ','
       << l.modo << ',' << l.quantum << ',' << l.substituicao << ',' << l.processos << ',' << l.makespan << ','
       << decimal(l.espera_media) << ',' << decimal(l.retorno_medio) << ',' << decimal(l.utilizacao_cpu) << ','
-      << decimal(l.throughput) << ',' << l.trocas_contexto << ',' << l.faltas_pagina;
+      << decimal(l.throughput) << ',' << l.trocas_contexto << ',' << l.faltas_pagina << ',' << l.molduras;
     return s.str();
 }
 
@@ -112,7 +114,8 @@ inline std::string para_csv(const LinhaProcesso& l) {
 
 inline std::string para_csv(const LinhaNucleo& l) {
     std::ostringstream s;
-    s << l.rotulo << ',' << l.nucleo << ',' << l.ciclos_ocupado << ',' << l.ciclos_troca_contexto << ','
+    s << l.rotulo << ',' << l.nucleo << ',' << l.ciclos_ocupado << ',' << l.ciclos_disco << ','
+      << l.ciclos_troca_contexto << ','
       << l.ciclos_ocioso << ',' << decimal(l.eficiencia) << ',' << l.processos_atendidos << ','
       << l.trocas_contexto;
     return s.str();

@@ -68,7 +68,7 @@ void Simulador::executar() {
     for (const auto& p : processos_) makespan_ = std::max(makespan_, p.tempos.termino);
     for (auto& n : nucleos_) {
         auto& e = n.estatisticas;
-        e.ciclos_ocioso = makespan_ - e.ciclos_ocupado - e.ciclos_troca_contexto;
+        e.ciclos_ocioso = makespan_ - e.ciclos_ocupado - e.ciclos_disco - e.ciclos_troca_contexto;
         e.processos_atendidos = static_cast<uint32_t>(n.pids.size());
     }
     concluido_ = true;
@@ -166,7 +166,10 @@ void Simulador::executar_instrucao(Nucleo& nucleo, Ciclo agora) {
     const Ciclo custo = std::max<Ciclo>(barramento.custo(), 1);
     p.tempos.execucao += custo;
     p.faltas_pagina += barramento.faltas();
-    nucleo.estatisticas.ciclos_ocupado += custo;
+    // O tempo parado à espera do disco é do processo (execução), mas não é trabalho útil do núcleo.
+    const Ciclo disco = std::min<Ciclo>(custo, static_cast<Ciclo>(barramento.faltas()) * config_.custo_acesso_disco);
+    nucleo.estatisticas.ciclos_disco += disco;
+    nucleo.estatisticas.ciclos_ocupado += custo - disco;
     nucleo.fatia += custo;
     nucleo.livre_em = agora + custo;
 

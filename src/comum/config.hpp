@@ -29,6 +29,7 @@ struct Config {
 
     // --- Memória -------------------------------------------------------------
     PoliticaSubstituicaoTipo substituicao = PoliticaSubstituicaoTipo::LRU;
+    uint32_t molduras = 32;              ///< molduras físicas (padrão do projeto: 32; até 1024)
 
     // --- Modelo de custo (ciclos) ---------------------------------------------
     Ciclo custo_acesso_ram = 1;          ///< cada leitura/escrita na RAM, inclusive a busca

@@ -14,11 +14,13 @@
 
 /**
  * Contabilidade de um núcleo. Invariante (conferida nos testes):
- *   ciclos_ocupado + ciclos_troca_contexto + ciclos_ocioso == makespan
+ *   ciclos_ocupado + ciclos_disco + ciclos_troca_contexto + ciclos_ocioso == makespan
+ * Só ciclos_ocupado é trabalho útil (entra na utilização e na eficiência).
  */
 struct EstatisticasNucleo {
     int id = 0;
-    Ciclo ciclos_ocupado = 0;          ///< executando instruções (inclui faltas de página)
+    Ciclo ciclos_ocupado = 0;          ///< executando instruções (acessos à RAM): trabalho útil
+    Ciclo ciclos_disco = 0;            ///< parado à espera do disco (faltas de página)
     Ciclo ciclos_troca_contexto = 0;   ///< sobrecarga de carregar um contexto (custo_troca_contexto)
     Ciclo ciclos_ocioso = 0;           ///< sem processo (fila vazia)
     uint32_t trocas_contexto = 0;      ///< despachos de processo neste núcleo

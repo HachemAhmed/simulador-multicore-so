@@ -161,6 +161,9 @@ void testa_simulador_com_paginacao() {
     }
     VERIFICA(b.faltas_pagina > 3);
     VERIFICA(b.makespan > a.makespan); // cada falta custa 50 ciclos
+    Ciclo disco = 0;
+    for (const auto& n : b.nucleos) disco += n.ciclos_disco;
+    VERIFICA(disco == b.faltas_pagina * 50); // e esses ciclos são espera de disco, não trabalho útil
 
     // Com 32 molduras, cada job do exemplo cabe no bloco 0: exatamente 1 falta cada.
     Simulador cheio(c, criar_escalonador(c), memoria(PoliticaSubstituicaoTipo::LRU, NUM_MOLDURAS));

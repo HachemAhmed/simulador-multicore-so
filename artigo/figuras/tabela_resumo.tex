@@ -1,0 +1,19 @@
+% Gerado por scripts/gerar_graficos.py: nao editar a mao.
+% Cenario de referencia: 4 nucleos, 32 molduras, LRU; envolver num ambiente table com \caption.
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Versão & Política & Makespan & Espera & Retorno & Trocas & Faltas \\
+\midrule
+Baseline & FCFS (lote) & 23871 & 7886 & 9477 & 15 & -- \\
+\midrule
+Multicore & FCFS (NP) & 25851 & 1496 & 6944 & 15 & 1172 \\
+Multicore & SJN (NP) & 9846 & 1246 & 3214 & 15 & 128 \\
+Multicore & RR (NP) & 25851 & 1496 & 6944 & 15 & 1172 \\
+Multicore & Prioridade (NP) & 10497 & 1420 & 3442 & 15 & 144 \\
+\midrule
+Multicore & FCFS (P, q=20) & 25851 & 1496 & 6944 & 15 & 1172 \\
+Multicore & SJN (P, q=20) & 9846 & 1246 & 3214 & 15 & 128 \\
+Multicore & RR (P, q=20) & 31567 & 5110 & 12755 & 1115 & 1831 \\
+Multicore & Prioridade (P, q=20) & 12674 & 1755 & 4297 & 245 & 300 \\
+\bottomrule
+\end{tabular}
