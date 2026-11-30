@@ -42,55 +42,74 @@ três operações.
 \begin{algorithm}[htbp]
   \caption{Fila de prontos ordenada (comum às políticas)}\label{alg:base}
   \begin{algorithmic}[1]
-    \REQUIRE fila $F$ de pares $(p, o)$; contador $c \leftarrow 0$; \emph{quantum} $q$
-    \STATE \textbf{procedimento} \textsc{Inserir}($p$)
-    \STATE \quad $F \leftarrow F \cup \{(p, c)\}$; \ $c \leftarrow c + 1$
-    \STATE \textbf{função} \textsc{Próximo}()
-    \IF{$F = \emptyset$}
-      \RETURN \textsc{nulo}
-    \ENDIF
-    \STATE $(p, o) \leftarrow \arg\min_{(x, y) \in F} \big(\textsc{Chave}(x), y\big)$
-    \STATE $F \leftarrow F \setminus \{(p, o)\}$
-    \RETURN $p$
-    \STATE \textbf{função} \textsc{Preemptar}($p$, $f$)
-    \IF{modo não preemptivo \textbf{ou} $f < q$ \textbf{ou} $F = \emptyset$}
-      \RETURN \FALSE \COMMENT{$p$ continua no núcleo}
-    \ENDIF
-    \STATE $m \leftarrow$ primeiro de $F$ na ordem $(\textsc{Chave}, o)$
-    \RETURN \textsc{DeveCeder}($p$, $m$)
+    \REQUIRE fila $F$ de pares $(p, o)$; contador $c$; \emph{quantum} $q$
+    \PROCEDIMENTO{\textsc{Inserir}($p$)}
+      \STATE $F \leftarrow F \cup \{(p, c)\}$
+      \STATE $c \leftarrow c + 1$ \COMMENT{ordem de entrada}
+    \FIMPROCEDIMENTO
+    \FUNCAO{\textsc{Próximo}()}
+      \IF{$F = \emptyset$}
+        \RETURN \textsc{nulo}
+      \ENDIF
+      \STATE $(p, o) \leftarrow \arg\min_{(x, y) \in F} \big(\textsc{Chave}(x), y\big)$
+      \STATE $F \leftarrow F \setminus \{(p, o)\}$
+      \RETURN $p$
+    \FIMFUNCAO
+    \FUNCAO{\textsc{Preemptar}($p$, $f$)}
+      \IF{não preemptivo \textbf{ou} $f < q$ \textbf{ou} $F = \emptyset$}
+        \RETURN \FALSE \COMMENT{$p$ continua}
+      \ENDIF
+      \STATE $m \leftarrow \arg\min_{(x, y) \in F} \big(\textsc{Chave}(x), y\big)$
+      \RETURN \textsc{DeveCeder}($p$, $m$)
+    \FIMFUNCAO
   \end{algorithmic}
 \end{algorithm}
 
 \begin{algorithm}[htbp]
   \caption{FCFS}\label{alg:fcfs}
   \begin{algorithmic}[1]
-    \STATE \textbf{função} \textsc{Chave}($p$): \textbf{retorne} $p.\mathit{chegada}$
-    \STATE \textbf{função} \textsc{DeveCeder}($p$, $m$): \textbf{retorne} $\textsc{Chave}(m) < \textsc{Chave}(p)$
-    \STATE \COMMENT{lote inteiro no ciclo 0: nunca cede}
+    \FUNCAO{\textsc{Chave}($p$)}
+      \RETURN $p.\mathit{chegada}$
+    \FIMFUNCAO
+    \FUNCAO{\textsc{DeveCeder}($p$, $m$)}
+      \RETURN $\textsc{Chave}(m) < \textsc{Chave}(p)$ \COMMENT{nunca cede}
+    \FIMFUNCAO
   \end{algorithmic}
 \end{algorithm}
 
 \begin{algorithm}[htbp]
   \caption{SJN (no modo preemptivo, SRTF: \emph{Shortest Remaining Time First})}\label{alg:sjn}
   \begin{algorithmic}[1]
-    \STATE \textbf{função} \textsc{Chave}($p$): \textbf{retorne} $\max(0,\ p.\mathit{burst} - p.\mathit{executadas})$
-    \STATE \textbf{função} \textsc{DeveCeder}($p$, $m$): \textbf{retorne} $\textsc{Chave}(m) < \textsc{Chave}(p)$
+    \FUNCAO{\textsc{Chave}($p$)}
+      \RETURN $\max(0,\ p.\mathit{burst} - p.\mathit{executadas})$
+    \FIMFUNCAO
+    \FUNCAO{\textsc{DeveCeder}($p$, $m$)}
+      \RETURN $\textsc{Chave}(m) < \textsc{Chave}(p)$
+    \FIMFUNCAO
   \end{algorithmic}
 \end{algorithm}
 
 \begin{algorithm}[htbp]
   \caption{Round Robin}\label{alg:rr}
   \begin{algorithmic}[1]
-    \STATE \textbf{função} \textsc{Chave}($p$): \textbf{retorne} $0$ \COMMENT{só a ordem de entrada}
-    \STATE \textbf{função} \textsc{DeveCeder}($p$, $m$): \textbf{retorne} \TRUE
+    \FUNCAO{\textsc{Chave}($p$)}
+      \RETURN $0$ \COMMENT{só a ordem de entrada}
+    \FIMFUNCAO
+    \FUNCAO{\textsc{DeveCeder}($p$, $m$)}
+      \RETURN \TRUE
+    \FIMFUNCAO
   \end{algorithmic}
 \end{algorithm}
 
 \begin{algorithm}[htbp]
   \caption{Prioridade (menor valor $=$ maior prioridade)}\label{alg:prioridade}
   \begin{algorithmic}[1]
-    \STATE \textbf{função} \textsc{Chave}($p$): \textbf{retorne} $p.\mathit{prioridade}$
-    \STATE \textbf{função} \textsc{DeveCeder}($p$, $m$): \textbf{retorne} $\textsc{Chave}(m) \le \textsc{Chave}(p)$
+    \FUNCAO{\textsc{Chave}($p$)}
+      \RETURN $p.\mathit{prioridade}$
+    \FIMFUNCAO
+    \FUNCAO{\textsc{DeveCeder}($p$, $m$)}
+      \RETURN $\textsc{Chave}(m) \le \textsc{Chave}(p)$
+    \FIMFUNCAO
   \end{algorithmic}
 \end{algorithm}
 

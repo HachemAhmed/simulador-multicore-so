@@ -4,6 +4,13 @@ Fonte LaTeX do artigo, baseada no
 [template oficial IEEE Conference do Overleaf](https://pt.overleaf.com/latex/templates/ieee-conference-template/grfzhhncsfqn)
 exigido pelo enunciado.
 
+## Compilar
+
+`make artigo` (na raiz) gera `artigo/main.pdf`, que é o PDF de entrega. É
+preciso ter `texlive-publishers` e `texlive-science` instalados: eles trazem a
+classe e o estilo IEEEtran e o pacote `algorithmic`. O mesmo fonte compila no
+Overleaf.
+
 ## Onde editar
 
 O texto é escrito **no Overleaf** (link na issue #2). Esta pasta guarda o

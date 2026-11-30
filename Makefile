@@ -10,7 +10,7 @@ OBJETOS  := $(FONTES:%.cpp=$(BUILD)/%.o)
 TESTES   := $(wildcard tests/*.cpp)
 BIN_TESTES := $(TESTES:tests/%.cpp=$(BUILD)/tests/%)
 
-.PHONY: all run test baseline lote experimentos graficos diagramas clean help
+.PHONY: all run test baseline lote experimentos graficos diagramas artigo clean help
 
 all: $(TARGET)
 
@@ -51,6 +51,16 @@ graficos:
 diagramas:
 	./scripts/compilar_diagramas.sh
 
+# PDF final do artigo (classe IEEEtran): artigo/main.pdf
+# Requer texlive-publishers e texlive-science (IEEEtran.cls/.bst e algorithmic).
+artigo:
+	cd artigo && export SOURCE_DATE_EPOCH=1764460800 FORCE_SOURCE_DATE=1 && \
+	pdflatex -interaction=nonstopmode -halt-on-error main.tex > /dev/null && \
+	bibtex -terse main && \
+	pdflatex -interaction=nonstopmode -halt-on-error main.tex > /dev/null && \
+	pdflatex -interaction=nonstopmode -halt-on-error main.tex > /dev/null
+	@echo "artigo/main.pdf ($$(pdfinfo artigo/main.pdf 2>/dev/null | awk '/Pages/{print $$2}') paginas)"
+
 clean:
 	rm -rf $(BUILD) $(TARGET)
 	$(MAKE) -C baseline clean
@@ -64,6 +74,7 @@ help:
 	@echo "make experimentos  roda a matriz de cenarios -> resultados/*.csv"
 	@echo "make graficos  gera artigo/figuras/fig_*.pdf a partir de resultados/ (python3 + pdflatex)"
 	@echo "make diagramas compila os fluxogramas TikZ em artigo/figuras/diag_*.pdf (pdflatex)"
+	@echo "make artigo    compila o PDF final do artigo em artigo/main.pdf (IEEEtran)"
 	@echo "make clean     remove binarios e build/"
 
 -include $(OBJETOS:.o=.d) $(BUILD)/src/main.d
