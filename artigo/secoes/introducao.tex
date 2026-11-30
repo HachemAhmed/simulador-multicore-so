@@ -3,7 +3,7 @@
 % compilação precisam estar nesta seção.
 \section{Introdução}\label{sec:introducao}
 
-Processadores multicore são hoje a regra, e não a exceção. Com eles, o sistema
+Processadores \emph{multicore} são hoje a regra, e não a exceção. Com eles, o sistema
 operacional passa a decidir não apenas \emph{qual} processo executa, mas também
 \emph{onde}. Além disso, precisa compartilhar uma única memória principal entre
 núcleos que a acessam simultaneamente~\cite{tanenbaum2016}. Escalonamento e
@@ -11,8 +11,8 @@ gerência de memória deixam de ser problemas independentes: o paralelismo
 aumenta o número de processos ativos ao mesmo tempo e, com ele, a demanda por
 molduras de memória.
 
-Este trabalho estende para uma arquitetura multicore o simulador single-core
-desenvolvido no trabalho anterior, uma máquina RISC de 16 bits que executa um
+Este trabalho estende para uma arquitetura \emph{multicore} o simulador \emph{single-core}
+desenvolvido no trabalho anterior, uma máquina RISC (\emph{Reduced Instruction Set Computer}) de 16 bits que executa um
 lote de programas em sequência. O objetivo é exercitar, sobre o mesmo conjunto
 de programas, os conceitos de gerência de processos e de memória, e comparar
 quantitativamente as duas versões. As contribuições são:
@@ -20,13 +20,14 @@ quantitativamente as duas versões. As contribuições são:
   \item um simulador modular em C++17 com $n$ núcleos configuráveis, que
         compartilham uma fila de prontos global e uma memória principal
         unificada, com execução determinística e troca de contexto completa;
-  \item as políticas FCFS, SJN, Round Robin e Prioridade, sob uma interface
-        comum, nos modos não preemptivo e preemptivo com quantum;
+  \item as políticas FCFS (\emph{First Come, First Served}), SJN
+        (\emph{Shortest Job Next}), RR (\emph{Round Robin}) e Prioridade, sob
+        uma interface comum, nos modos não preemptivo e preemptivo com \emph{quantum};
   \item memória paginada com endereço de 16 bits (10 bits de bloco e 6 de
         deslocamento), tabelas protegidas por \emph{lock} e substituição
-        global FIFO ou LRU;
-  \item coleta de métricas no mesmo formato para o multicore e para o
-        baseline, e uma avaliação com 225 cenários que separa o ganho do
+        global FIFO (\emph{First-In, First-Out}) ou LRU (\emph{Least Recently Used});
+  \item coleta de métricas no mesmo formato para o \emph{multicore} e para o
+        \emph{baseline}, e uma avaliação com 225 cenários que separa o ganho do
         paralelismo do custo da restrição de memória.
 \end{itemize}
 
@@ -51,7 +52,7 @@ make experimentos && make graficos   # reproduz o artigo
 }
 \noindent
 A configuração padrão está em \texttt{config/padrao.cfg}. Qualquer parâmetro
-(núcleos, política, modo, quantum, substituição, molduras) pode ser
+(núcleos, política, modo, \emph{quantum}, substituição, molduras) pode ser
 sobrescrito na linha de comando no formato \texttt{chave=valor}.
 
 \subsection*{Organização}

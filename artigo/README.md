@@ -71,4 +71,8 @@ TikZ, com as fontes em `figuras/fontes/diag_*.tex` e o estilo comum em
   traduzidas no `main.tex`. Há um modelo comentado em `secoes/escalonamento.tex`.
 - **Referências:** em `refs.bib`, com Tanenbaum (`tanenbaum2016`) como base.
   Cite com `\cite{chave}`.
+- **Estrangeirismos** em itálico no texto corrido (`\emph{baseline}`,
+  `\emph{makespan}`, `\emph{quantum}`...), exceto nas palavras-chave.
+- **Siglas** expandidas na primeira ocorrência do corpo do texto, mesmo que
+  já apareçam no resumo.
 - Não altere margens, fontes nem a classe `IEEEtran`: a formatação conta na nota.

@@ -17,7 +17,7 @@ paginação) fica como trabalho futuro.
 
 \subsection{Divisão do endereço}
 
-A memória é acessada por palavras de 16 bits, como no baseline. O endereço
+A memória é acessada por palavras de 16 bits, como no \emph{baseline}. O endereço
 lógico de 16 bits é dividido em um número de bloco de 10 bits e um
 deslocamento de 6 bits (Fig.~\ref{fig:endereco}):
 \begin{equation}
@@ -33,7 +33,9 @@ bits é
   \mathit{físico} = m \times 64 + d. \label{eq:fisico}
 \end{equation}
 
-A ISA do baseline restringe os endereços efetivamente usados. LOAD e STORE
+A tradução \eqref{eq:decomposicao}--\eqref{eq:fisico} só consulta a tabela para
+o bloco; o deslocamento passa inalterado. A ISA do \emph{baseline} restringe os
+endereços efetivamente usados. LOAD e STORE
 endereçam 8 bits, de modo que os dados ficam nos blocos 0--3. JUMP endereça
 12 bits, de modo que o código pode ocupar os blocos 0--63. O lote de testes
 explora esses limites para criar programas cujo código salta por até 14 blocos.

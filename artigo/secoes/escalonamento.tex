@@ -13,7 +13,7 @@ As quatro políticas implementam a mesma interface, com três operações:
 \end{itemize}
 
 A distribuição das tarefas usa uma \textbf{fila de prontos global},
-compartilhada por todos os núcleos, como no escalonamento SMP clássico
+compartilhada por todos os núcleos, como no multiprocessamento simétrico (SMP) clássico
 descrito por Tanenbaum~\cite{tanenbaum2016}. Todo núcleo livre retira o próximo
 processo dessa fila, e os núcleos livres no mesmo ciclo são atendidos em ordem
 crescente de identificador. A fila é protegida por um \emph{mutex}.
@@ -35,14 +35,14 @@ Segundo, faz com que um processo preemptado volte para o \emph{fim} da sua
 classe, que é o que produz o rodízio. Cada política define apenas duas
 funções: a chave de ordenação e o critério \textsc{DeveCeder}, que diz se o
 melhor processo da fila deve tomar o núcleo do processo em execução
-(Algoritmos~\ref{alg:fcfs} a~\ref{alg:prioridade} e
+(Algoritmos~\ref{alg:fcfs}, \ref{alg:sjn}, \ref{alg:rr} e~\ref{alg:prioridade} e
 Tabela~\ref{tab:politicas}). A Fig.~\ref{fig:fluxo-escalonamento} resume as
 três operações.
 
 \begin{algorithm}[htbp]
   \caption{Fila de prontos ordenada (comum às políticas)}\label{alg:base}
   \begin{algorithmic}[1]
-    \REQUIRE fila $F$ de pares $(p, o)$; contador $c \leftarrow 0$; quantum $q$
+    \REQUIRE fila $F$ de pares $(p, o)$; contador $c \leftarrow 0$; \emph{quantum} $q$
     \STATE \textbf{procedimento} \textsc{Inserir}($p$)
     \STATE \quad $F \leftarrow F \cup \{(p, c)\}$; \ $c \leftarrow c + 1$
     \STATE \textbf{função} \textsc{Próximo}()
@@ -54,7 +54,7 @@ três operações.
     \RETURN $p$
     \STATE \textbf{função} \textsc{Preemptar}($p$, $f$)
     \IF{modo não preemptivo \textbf{ou} $f < q$ \textbf{ou} $F = \emptyset$}
-      \RETURN \FALSE \COMMENT{$p$ continua; quantum renovado}
+      \RETURN \FALSE \COMMENT{$p$ continua; \emph{quantum} renovado}
     \ENDIF
     \STATE $m \leftarrow$ primeiro de $F$ na ordem $(\textsc{Chave}, o)$
     \RETURN \textsc{DeveCeder}($p$, $m$)
@@ -71,7 +71,7 @@ três operações.
 \end{algorithm}
 
 \begin{algorithm}[htbp]
-  \caption{SJN (SRTF no modo preemptivo)}\label{alg:sjn}
+  \caption{SJN (no modo preemptivo, SRTF: \emph{Shortest Remaining Time First})}\label{alg:sjn}
   \begin{algorithmic}[1]
     \STATE \textbf{função} \textsc{Chave}($p$): \textbf{retorne} $\max(0,\ p.\mathit{burst} - p.\mathit{executadas})$
     \STATE \textbf{função} \textsc{DeveCeder}($p$, $m$): \textbf{retorne} $\textsc{Chave}(m) < \textsc{Chave}(p)$
@@ -104,7 +104,7 @@ três operações.
     Política & Cede o núcleo ao melhor da fila se & Consequência \\
     \midrule
     FCFS       & chegou antes                      & nunca preempta \\
-    SJN        & burst restante estritamente menor & SRTF $=$ SJN \\
+    SJN        & \emph{burst} restante estritamente menor & SRTF $=$ SJN \\
     RR         & há alguém esperando               & rodízio \\
     Prioridade & prioridade maior ou igual         & rodízio na classe \\
     \bottomrule
@@ -123,9 +123,9 @@ três operações.
 
 No modo não preemptivo, \textsc{Preemptar} sempre devolve falso, e o processo
 só deixa o núcleo ao executar HALT. No modo preemptivo, ao fim de cada
-instrução o núcleo verifica se a fatia atingiu o quantum $q$. Se o escalonador
+instrução o núcleo verifica se a fatia atingiu o \emph{quantum} $q$. Se o escalonador
 decidir pela preempção, o núcleo salva o contexto, reinsere o processo e
-despacha o próximo. Caso contrário, o quantum é renovado: trocar de contexto
+despacha o próximo. Caso contrário, o \emph{quantum} é renovado: trocar de contexto
 sem ninguém melhor esperando seria apenas sobrecarga.
 
 \subsection{Consequências das definições}
@@ -134,13 +134,13 @@ Como o lote inteiro chega no ciclo~0, as definições têm consequências que a
 teoria prevê e que os experimentos confirmam.
 
 \emph{FCFS} é intrinsecamente não preemptivo. Nenhum processo chegou antes
-do que está em execução, de modo que respeitar o quantum sem mudar o critério
-de ordem não altera nenhuma decisão. Simetricamente, sem quantum o
+do que está em execução, de modo que respeitar o \emph{quantum} sem mudar o critério
+de ordem não altera nenhuma decisão. Simetricamente, sem \emph{quantum} o
 \emph{RR} se reduz ao FCFS, que é a definição clássica: RR é FCFS com
 preempção por tempo~\cite{tanenbaum2016}.
 
 No \emph{SJN preemptivo} (SRTF), os processos despachados no ciclo~0 são os de
-menor burst. O burst restante deles só diminui, enquanto o dos que esperam
+menor \emph{burst}. O \emph{burst} restante deles só diminui, enquanto o dos que esperam
 permanece constante. Portanto, nunca surge na fila um processo com restante
 estritamente menor, e o SRTF coincide com o SJN, propriedade conhecida para
 chegadas simultâneas.
@@ -148,8 +148,8 @@ chegadas simultâneas.
 Na \emph{Prioridade preemptiva}, ceder a uma prioridade igual produz classes
 de prioridade com rodízio interno. Não há envelhecimento (\emph{aging}): como
 o lote é finito e não há chegadas, a espera de um processo é limitada pela
-soma dos bursts dos processos de prioridade maior ou igual. Não há, portanto,
+soma dos \emph{bursts} dos processos de prioridade maior ou igual. Não há, portanto,
 inanição indefinida.
 
-Os bursts usados pelo SJN são medidos no baseline (Seção~\ref{sec:metodologia}).
+Os \emph{bursts} usados pelo SJN são medidos no \emph{baseline} (Seção~\ref{sec:metodologia}).
 Por isso, os resultados refletem a política em condições ideais de previsão.
