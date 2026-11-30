@@ -7,6 +7,7 @@
 % Antes da entrega, NENHUM \pendente{...} pode sobrar (ver artigo/README.md).
 % =============================================================================
 \documentclass[conference]{IEEEtran}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi % PDF reproduzível (pdfLaTeX)
 \IEEEoverridecommandlockouts
 
 % --- Pacotes do template oficial ---------------------------------------------
@@ -19,7 +20,7 @@
 
 % --- Pacotes adicionados pelo time --------------------------------------------
 \usepackage[T1]{fontenc}
-\usepackage[brazil]{babel}   % hifenização e nomes (Resumo, Figura, Tabela...)
+\usepackage[brazilian]{babel} % hifenização e nomes (Resumo, Figura, Tabela...)
 \usepackage{algorithm}       % ambiente flutuante para os pseudocódigos
 \usepackage{booktabs}        % tabelas com \toprule, \midrule, \bottomrule
 \usepackage{url}
@@ -43,6 +44,16 @@
 \renewcommand{\algorithmicreturn}{\textbf{retorne}}
 \renewcommand{\algorithmictrue}{\textbf{verdadeiro}}
 \renewcommand{\algorithmicfalse}{\textbf{falso}}
+\renewcommand{\algorithmiccomment}[1]{\hfill$\triangleright$~#1}
+
+% Blocos de função/procedimento com recuo, no mesmo mecanismo do \IF do
+% algorithmic (ALC@g é o grupo recuado; ALC@it, a linha numerada).
+\makeatletter
+\newcommand{\FUNCAO}[1]{\ALC@it\textbf{função} #1\begin{ALC@g}}
+\newcommand{\FIMFUNCAO}{\end{ALC@g}\ALC@it\textbf{fim função}}
+\newcommand{\PROCEDIMENTO}[1]{\ALC@it\textbf{procedimento} #1\begin{ALC@g}}
+\newcommand{\FIMPROCEDIMENTO}{\end{ALC@g}\ALC@it\textbf{fim procedimento}}
+\makeatother
 
 % --- Marcador de pendência (aparece em vermelho no PDF) -----------------------
 \newcommand{\pendente}[1]{\textcolor{red}{[PENDENTE: #1]}}
