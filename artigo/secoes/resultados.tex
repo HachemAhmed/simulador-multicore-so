@@ -24,7 +24,7 @@ distribuição do trabalho entre os núcleos.
   \centering
   \begin{minipage}{0.49\textwidth}\centering
     \includegraphics[width=\linewidth]{figuras/fig_speedup_nucleos.pdf}\\[-1mm]
-    {\footnotesize (a) \emph{speedup} sobre o baseline}
+    {\footnotesize (a) \emph{speedup} sobre o \emph{baseline}}
   \end{minipage}\hfill
   \begin{minipage}{0.49\textwidth}\centering
     \includegraphics[width=\linewidth]{figuras/fig_throughput_nucleos.pdf}\\[-1mm]
@@ -53,10 +53,11 @@ distribuição do trabalho entre os núcleos.
 
 \emph{O custo da paginação.} Com um único núcleo, o \emph{multicore} é 14\% mais
 lento que o \emph{baseline}: o \emph{makespan} é de 27286 contra 23871 ciclos
-(Fig.~\ref{fig:nucleos}a, $n=1$). A diferença, de 3415 ciclos, corresponde
-exatamente às faltas de página compulsórias. São 83 faltas, uma por bloco
-lógico do lote, ao custo de 50 ciclos cada, menos os 15 acessos a disco que
-o \emph{baseline} faz para carregar os \emph{jobs}, mais as 15 trocas de contexto.
+(Fig.~\ref{fig:nucleos}a, $n=1$). A diferença, de 3415 ciclos, é explicada
+exatamente pela paginação. As 83 faltas compulsórias, uma por bloco lógico do
+lote, custam $83 \times 50 = 4150$ ciclos. Desse valor saem os
+$15 \times 50 = 750$ ciclos que o \emph{baseline} gasta para carregar os
+\emph{jobs}, e entram os 15 ciclos das trocas de contexto.
 O \emph{baseline} traz cada programa inteiro de uma vez. A paginação por demanda
 paga um acesso a disco por bloco tocado. Esse é o preço de poder executar
 programas cujo espaço lógico excede a memória física.
@@ -72,9 +73,9 @@ O ganho é sublinear, e a razão está na granularidade. A menor unidade de
 trabalho divisível entre os núcleos é o processo inteiro. Com 8 núcleos e 15
 processos, o \emph{makespan} fica limitado pelo processo mais longo
 (\texttt{espalhado\_d}, que executa por 4658 ciclos e só começa depois que
-outros terminam), e os demais núcleos ficam ociosos no fim do lote. É uma
-manifestação da lei de Amdahl~\cite{amdahl1967}, em que a parte
-não paralelizável é o maior processo. Por isso a utilização média cai de 0,85
+outros terminam), e os demais núcleos ficam ociosos no fim do lote. O efeito é
+análogo ao da lei de Amdahl~\cite{amdahl1967}: o maior processo funciona como
+uma parcela que não pode ser dividida entre os núcleos. Por isso a utilização média cai de 0,85
 para 0,51 entre 1 e 8 núcleos (Fig.~\ref{fig:utilizacao}a).
 
 \emph{Com 32 molduras, mais núcleos causam thrashing.} Com 2 núcleos, o
@@ -82,15 +83,16 @@ desempenho é idêntico ao da memória folgada, porque o conjunto de trabalho de
 dois processos ainda cabe em 32 molduras e só há as 83 faltas compulsórias. A
 partir de 4 núcleos, porém, as faltas saltam para 1172 com LRU e 1596 com
 FIFO. O \emph{makespan} \eqref{eq:makespan} volta ao nível do \emph{baseline} (25851 ciclos,
-\emph{speedup} de 0,92) e a utilização útil \eqref{eq:utilizacao} despenca de 0,72 para 0,22 (Fig.~\ref{fig:utilizacao}a).
+\emph{speedup} de 0,92), e a utilização útil \eqref{eq:utilizacao} cai para 0,22,
+contra 0,72 com memória folgada (Fig.~\ref{fig:utilizacao}a).
 
 O detalhamento por processo mostra o mecanismo. Com FCFS, os programas
 \texttt{espalhado\_b}, \texttt{\_c} e \texttt{\_d} executam simultaneamente. Os
 conjuntos de trabalho deles somam $14+18+16 = 48$ blocos para 32 molduras.
 Cada um sofre de 373 a 385 faltas, contra 14 a 18 com memória folgada, e o
 tempo de execução de cada um cresce cerca de 6,6 vezes, de 3308 para 21858
-ciclos no caso do \texttt{espalhado\_b}. Os núcleos passam 75\% do tempo
-parados à espera do disco.
+ciclos no caso do \texttt{espalhado\_b}. Três dos quatro núcleos passam 75\% do
+tempo parados à espera do disco.
 
 É exatamente o \emph{thrashing} descrito por Denning~\cite{denning1968} e
 Tanenbaum~\cite{tanenbaum2016}. Quando a soma dos conjuntos de trabalho dos
@@ -114,7 +116,7 @@ vista do sistema, que mede trabalho concluído por ciclo, não é.
   \centering
   \begin{minipage}{0.49\textwidth}\centering
     \includegraphics[width=\linewidth]{figuras/fig_makespan_molduras.pdf}\\[-1mm]
-    {\footnotesize (a) makespan}
+    {\footnotesize (a) \emph{makespan}}
   \end{minipage}\hfill
   \begin{minipage}{0.49\textwidth}\centering
     \includegraphics[width=\linewidth]{figuras/fig_faltas_molduras.pdf}\\[-1mm]
@@ -236,14 +238,15 @@ processamento em lote.
   \label{fig:faltas}
 \end{figure}
 
-O LRU gerou menos faltas que o FIFO em todas as configurações com pressão de
-memória (Fig.~\ref{fig:faltas}). A redução foi de 27\% no FCFS, 45\% no RR e
+No cenário de referência, o LRU gerou menos faltas que o FIFO em todas as
+políticas (Fig.~\ref{fig:faltas}). A redução foi de 27\% no FCFS, 45\% no RR e
 cerca de 90\% no SJN e na Prioridade, que caíram de 1287 para 128 e de 1366
-para 144 faltas.
+para 144 faltas. Considerando todos os cenários, o LRU foi melhor em 56 das 58
+configurações em que houve substituição de páginas.
 
 A causa está no padrão de acesso dos programas. Todo laço testa sua condição
 no bloco~0, a cada iteração. Para o LRU, esse bloco está sempre entre os mais
-recentes e nunca é escolhido como vítima. Para o FIFO, ele é o mais
+recentes e raramente é escolhido como vítima. Para o FIFO, ele é o mais
 \emph{antigo}, porque foi o primeiro carregado, e é justamente o primeiro a ser
 expulso. Em seguida, é imediatamente recarregado. O FIFO ignora a localidade
 temporal, e o LRU a explora~\cite{tanenbaum2016}.
@@ -252,7 +255,11 @@ O ganho do LRU, porém, depende de o conjunto de trabalho caber na memória. No
 FCFS, em que o conjunto agregado (48 blocos) excede as 32 molduras e os
 programas percorrem seus blocos em ciclo, o LRU também degrada. Uma varredura
 cíclica maior que a memória é o pior caso do LRU, e por isso a redução fica
-em apenas 27\%. Com 128 molduras ou mais, as duas políticas coincidem, com
+em apenas 27\%. As duas exceções confirmam esse limite: no RR com $q=20$ e
+apenas 16 molduras, com 1 e 2 núcleos, o LRU gerou mais faltas que o FIFO
+(10969 contra 6795 com um núcleo). O rodízio percorre todos os processos em
+ciclo, e, quando esse ciclo não cabe na memória, o LRU expulsa justamente o
+bloco que será usado em seguida. Com 128 molduras ou mais, as duas políticas coincidem, com
 apenas as faltas compulsórias (Fig.~\ref{fig:molduras}b). A anomalia de
 Belady~\cite{belady1969}, reproduzida na validação, não aparece no lote: nas
 12 varreduras de molduras, o número de faltas do FIFO diminui monotonicamente
@@ -285,7 +292,7 @@ memória, e não da distribuição.
 \begin{itemize}
   \item \emph{Falta de página bloqueante para o núcleo.} Durante uma falta, o
         núcleo espera o disco em vez de despachar outro processo, como faria
-        um sistema real. Isso aumenta a ociosidade sob \emph{thrashing}, embora a
+        um sistema real. Isso reduz a utilização útil sob \emph{thrashing}, embora a
         causa (o conjunto de trabalho agregado) e as tendências observadas
         não dependam dessa escolha.
   \item \emph{Custo de troca de contexto.} Um ciclo é um custo baixo, e não

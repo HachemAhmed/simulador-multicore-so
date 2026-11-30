@@ -13,7 +13,7 @@ struct MetricasExecucao {
     std::vector<LinhaNucleo> nucleos;
 };
 
-/// Calcula as métricas a partir do resultado da simulação (fórmulas em docs/interfaces.md). (#6)
+/// Calcula as métricas a partir do resultado da simulação (fórmulas em docs/interfaces.md).
 MetricasExecucao calcular_metricas(const ResultadoSimulacao& resultado);
 
 /// Acrescenta a execução aos três CSVs em `dir` (cria o diretório se preciso).

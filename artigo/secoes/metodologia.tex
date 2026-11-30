@@ -40,7 +40,7 @@ tipos:
   \item \emph{sem localidade}: o corpo do laço salta por 8 a 14 blocos de
         código distantes e acessa dados em três blocos distintos, enquanto o
         teste do laço, no bloco~0, é usado a cada iteração;
-  \item \emph{misto}: um trecho CPU-bound e um trecho de dados em um bloco
+  \item \emph{misto}: um trecho \emph{CPU-bound} e um trecho de dados em um bloco
         distante.
 \end{itemize}
 As prioridades variam de 0 (maior) a 3 (menor), com vários processos por nível.
@@ -61,9 +61,9 @@ de páginas.
     job1\_soma   & curto          & 2 & 5    & 1  \\
     job2\_vetor  & curto          & 1 & 6    & 1  \\
     job3\_loop   & curto          & 0 & 17   & 1  \\
-    cpu\_a       & CPU-bound      & 2 & 525  & 2  \\
-    cpu\_b       & CPU-bound      & 1 & 885  & 2  \\
-    cpu\_c       & CPU-bound      & 3 & 2255 & 2  \\
+    cpu\_a       & \emph{CPU-bound} & 2 & 525  & 2  \\
+    cpu\_b       & \emph{CPU-bound} & 1 & 885  & 2  \\
+    cpu\_c       & \emph{CPU-bound} & 3 & 2255 & 2  \\
     local\_a     & localidade     & 1 & 665  & 2  \\
     local\_b     & localidade     & 2 & 1325 & 2  \\
     local\_c     & localidade     & 3 & 2205 & 2  \\
@@ -124,7 +124,8 @@ clássicas de~\cite{tanenbaum2016}:
 \end{align}
 A espera inclui o tempo na fila de prontos e a sobrecarga de troca de contexto.
 Os tempos médios de espera e de retorno são as médias de~\eqref{eq:espera}
-e~\eqref{eq:retorno} sobre~$P$.
+e~\eqref{eq:retorno} sobre~$P$. O tempo médio de retorno é o ``tempo médio de
+execução (retorno)'' pedido na especificação do trabalho.
 
 Para cada núcleo $k$, os ciclos se dividem em trabalho útil $u_k$, espera de
 disco, troca de contexto e ociosidade, cuja soma é o \emph{makespan}. A partir

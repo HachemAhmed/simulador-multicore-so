@@ -6,8 +6,8 @@
 O objetivo do enunciado menciona ``memória segmentada''. A especificação
 detalhada, porém, descreve um endereço dividido em \emph{bloco} e
 \emph{deslocamento}, blocos de tamanho fixo e as políticas de substituição
-FIFO e LRU, e a rubrica avalia ``a divisão do endereçamento de bits, o
-mapeamento funcional de blocos e os algoritmos de substituição''. Esses
+FIFO e LRU, e a rubrica avalia a ``correta divisão do endereçamento de bits, mapeamento
+funcional de blocos e execução dos algoritmos de substituição''. Esses
 elementos caracterizam a \textbf{paginação} no modelo de Tanenbaum. Na
 segmentação, os segmentos têm tamanho variável e dependem de uma tabela de
 segmentos com base e limite. Além disso, os algoritmos FIFO e LRU de
@@ -90,7 +90,8 @@ processo, e essas duas alterações precisam ser atômicas. Com um único
 (\emph{deadlock}) por ordem de aquisição. O preço é serializar os acessos,
 o que limitaria a escalabilidade de um sistema real. A correção sob
 concorrência foi testada com quatro \emph{threads} reais, cada uma fazendo
-20 mil acessos a 16 blocos (64 blocos para 32 molduras). Ao final, nenhum
+20 mil escritas, cada uma seguida de uma leitura, sobre 16 blocos (64 blocos
+para 32 molduras). Ao final, nenhum
 dado escrito foi perdido e as tabelas permaneceram mutuamente consistentes.
 
 \subsection{Políticas de substituição}

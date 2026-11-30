@@ -33,13 +33,14 @@ struct Programa {
     std::vector<std::pair<uint16_t, uint16_t>> variaveis;     ///< {endereço lógico, valor} do .data
 };
 
-/// Lê o manifesto. @throws std::runtime_error em linha mal formada. (#4)
+/// Lê o manifesto. @throws std::runtime_error em linha mal formada ou lote vazio.
 std::vector<EntradaLote> ler_lote(const std::string& caminho);
 
-/// Lê um programa (pode portar o JobParser::carregarArquivo do baseline). (#4)
+/// Lê um programa no formato do baseline (porta de JobParser::carregarArquivo).
+/// @throws std::runtime_error se o arquivo não abrir ou tiver valor inválido.
 Programa carregar_programa(const std::string& caminho);
 
-/// Imagem lógica do processo: instruções em 0.., variáveis nos seus endereços. (#4)
+/// Imagem lógica do processo: instruções a partir de 0, variáveis nos seus endereços.
 std::vector<uint16_t> montar_imagem(const Programa& programa);
 
 #endif // LOADER_LOTE_HPP

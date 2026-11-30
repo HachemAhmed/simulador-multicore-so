@@ -10,6 +10,8 @@
 #include "nucleo/simulador.hpp"
 #include "verifica.hpp"
 
+#include <filesystem>
+
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
@@ -175,6 +177,7 @@ void testa_processo_abortado() {
 } // namespace
 
 int main() {
+    std::filesystem::create_directories("build"); // arquivos temporários dos testes
     testa_loader();
     testa_proibicao_de_novos_processos();
     testa_um_nucleo_calculado_a_mao();
