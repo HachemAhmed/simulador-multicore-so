@@ -8,3 +8,9 @@
 *.out
 *.synctex.gz
 *.toc
+
+# Build do simulador
+build/
+/simulador
+baseline/simulador
+baseline/output.dat
