@@ -3,17 +3,62 @@
 % compilação precisam estar nesta seção.
 \section{Introdução}\label{sec:introducao}
 
-Este trabalho estende um simulador single-core, desenvolvido anteriormente,
-para uma arquitetura multicore, aplicando os conceitos de gerência de processos
-e de memória apresentados em~\cite{tanenbaum2016}.
+Processadores multicore são hoje a regra, e não a exceção. Com eles, o sistema
+operacional passa a decidir não apenas \emph{qual} processo executa, mas também
+\emph{onde}. Além disso, precisa compartilhar uma única memória principal entre
+núcleos que a acessam simultaneamente~\cite{tanenbaum2016}. Escalonamento e
+gerência de memória deixam de ser problemas independentes: o paralelismo
+aumenta o número de processos ativos ao mesmo tempo e, com ele, a demanda por
+molduras de memória.
 
-\pendente{contexto e motivação; objetivo; o baseline single-core e o que muda no multicore.}
+Este trabalho estende para uma arquitetura multicore o simulador single-core
+desenvolvido no trabalho anterior, uma máquina RISC de 16 bits que executa um
+lote de programas em sequência. O objetivo é exercitar, sobre o mesmo conjunto
+de programas, os conceitos de gerência de processos e de memória, e comparar
+quantitativamente as duas versões. As contribuições são:
+\begin{itemize}
+  \item um simulador modular em C++17 com $n$ núcleos configuráveis, que
+        compartilham uma fila de prontos global e uma memória principal
+        unificada, com execução determinística e troca de contexto completa;
+  \item as políticas FCFS, SJN, Round Robin e Prioridade, sob uma interface
+        comum, nos modos não preemptivo e preemptivo com quantum;
+  \item memória paginada com endereço de 16 bits (10 bits de bloco e 6 de
+        deslocamento), tabelas protegidas por \emph{lock} e substituição
+        global FIFO ou LRU;
+  \item coleta de métricas no mesmo formato para o multicore e para o
+        baseline, e uma avaliação com 225 cenários que separa o ganho do
+        paralelismo do custo da restrição de memória.
+\end{itemize}
 
-\pendente{contribuições do trabalho, em lista.}
+\subsection*{Código-fonte e compilação}
 
-O código-fonte está disponível em
-\url{https://github.com/HachemAhmed/simulador-multicore-so}.
-\pendente{comandos exatos de compilação e execução, idênticos aos do README
-e testados em um clone limpo.}
+O código, os programas de teste, os resultados brutos e os \emph{scripts} que
+geram os gráficos deste artigo estão em
+\url{https://github.com/HachemAhmed/simulador-multicore-so}. Os requisitos são
+g++ com suporte a C++17 e GNU Make; para reproduzir os experimentos e os
+gráficos, também Python~3 e \texttt{pdflatex}. As instruções exatas são:
+{\scriptsize
+\begin{verbatim}
+git clone \
+    https://github.com/HachemAhmed/simulador-multicore-so.git
+cd simulador-multicore-so
+make             # compila o simulador (./simulador)
+make test        # executa os testes automatizados
+make baseline    # compila o baseline single-core
+./simulador escalonador=rr preemptivo=sim quantum=20
+make experimentos && make graficos   # reproduz o artigo
+\end{verbatim}
+}
+\noindent
+A configuração padrão está em \texttt{config/padrao.cfg}. Qualquer parâmetro
+(núcleos, política, modo, quantum, substituição, molduras) pode ser
+sobrescrito na linha de comando no formato \texttt{chave=valor}.
 
-\pendente{organização do artigo: ``A Seção~\ref{sec:arquitetura} descreve...''.}
+\subsection*{Organização}
+
+A Seção~\ref{sec:arquitetura} descreve a arquitetura do simulador e o ciclo de
+execução dos núcleos. A Seção~\ref{sec:escalonamento} apresenta os
+escalonadores e a Seção~\ref{sec:memoria}, a gerência de memória. A
+Seção~\ref{sec:metodologia} detalha a metodologia experimental, a
+Seção~\ref{sec:resultados} discute os resultados e a
+Seção~\ref{sec:conclusao} conclui o trabalho.

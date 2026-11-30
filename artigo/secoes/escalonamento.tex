@@ -1,28 +1,155 @@
 % Responsável: Luiz — issue #25
-% Pode ser escrita a partir do design, sem esperar a implementação.
 \section{Escalonamento de Processos}\label{sec:escalonamento}
 
-\pendente{interface do escalonador e distribuição das tarefas entre os núcleos.}
+\subsection{Interface e distribuição entre os núcleos}
 
-\pendente{modos não preemptivo e preemptivo com quantum; fluxograma do
-escalonamento.}
+As quatro políticas implementam a mesma interface, com três operações:
+\begin{itemize}
+  \item \textsc{Inserir}($p$) coloca um processo na fila de prontos, seja na
+        carga do lote ou ao ser preemptado;
+  \item \textsc{Próximo}() retira o próximo processo a executar;
+  \item \textsc{Preemptar}($p$, $f$) responde se o processo $p$, que executou
+        $f$ ciclos desde o despacho, deve perder o núcleo.
+\end{itemize}
 
-\pendente{pseudocódigos de FCFS, SJN, Round Robin e Prioridade
-(Algoritmos~\ref{alg:fcfs} a \ref{alg:prioridade}).}
+A distribuição das tarefas usa uma \textbf{fila de prontos global},
+compartilhada por todos os núcleos, como no escalonamento SMP clássico
+descrito por Tanenbaum~\cite{tanenbaum2016}. Todo núcleo livre retira o próximo
+processo dessa fila, e os núcleos livres no mesmo ciclo são atendidos em ordem
+crescente de identificador. A fila é protegida por um \emph{mutex}.
 
-\pendente{decisões documentadas: RR sem quantum, SJN no modo preemptivo,
-inanição na Prioridade.}
+Com essa organização, nenhum núcleo fica ocioso enquanto houver processo
+pronto, e a carga se balanceia sozinha. O custo é que todos os núcleos
+disputam o mesmo \emph{lock}, e processos preemptados podem migrar de núcleo.
+Filas por núcleo reduziriam essa contenção e preservariam a afinidade de
+cache. Como o simulador não modela \emph{cache}, essa vantagem não se
+aplicaria aqui.
 
-% Modelo de pseudocódigo (algorithm + algorithmic, palavras-chave já em
-% português no main.tex):
-% \begin{algorithm}[htbp]
-%   \caption{FCFS}\label{alg:fcfs}
-%   \begin{algorithmic}[1]
-%     \REQUIRE fila de prontos $Q$ ordenada por chegada
-%     \ENSURE próximo processo a executar
-%     \IF{$Q$ está vazia}
-%       \RETURN \textsc{nulo}
-%     \ENDIF
-%     \RETURN \textsc{remover\_início}($Q$)
-%   \end{algorithmic}
-% \end{algorithm}
+\subsection{Fila ordenada comum às quatro políticas}
+
+As quatro políticas compartilham a estrutura do Algoritmo~\ref{alg:base}. A
+fila é ordenada pelo par (\textsc{Chave}($p$), ordem), e sempre sai o menor. A
+\emph{ordem} é um contador monotônico que registra a entrada de cada processo
+na fila e cumpre dois papéis. Primeiro, desempata de forma determinística.
+Segundo, faz com que um processo preemptado volte para o \emph{fim} da sua
+classe, que é o que produz o rodízio. Cada política define apenas duas
+funções: a chave de ordenação e o critério \textsc{DeveCeder}, que diz se o
+melhor processo da fila deve tomar o núcleo do processo em execução
+(Algoritmos~\ref{alg:fcfs} a~\ref{alg:prioridade} e
+Tabela~\ref{tab:politicas}). A Fig.~\ref{fig:fluxo-escalonamento} resume as
+três operações.
+
+\begin{algorithm}[htbp]
+  \caption{Fila de prontos ordenada (comum às políticas)}\label{alg:base}
+  \begin{algorithmic}[1]
+    \REQUIRE fila $F$ de pares $(p, o)$; contador $c \leftarrow 0$; quantum $q$
+    \STATE \textbf{procedimento} \textsc{Inserir}($p$)
+    \STATE \quad $F \leftarrow F \cup \{(p, c)\}$; \ $c \leftarrow c + 1$
+    \STATE \textbf{função} \textsc{Próximo}()
+    \IF{$F = \emptyset$}
+      \RETURN \textsc{nulo}
+    \ENDIF
+    \STATE $(p, o) \leftarrow \arg\min_{(x, y) \in F} \big(\textsc{Chave}(x), y\big)$
+    \STATE $F \leftarrow F \setminus \{(p, o)\}$
+    \RETURN $p$
+    \STATE \textbf{função} \textsc{Preemptar}($p$, $f$)
+    \IF{modo não preemptivo \textbf{ou} $f < q$ \textbf{ou} $F = \emptyset$}
+      \RETURN \FALSE \COMMENT{$p$ continua; quantum renovado}
+    \ENDIF
+    \STATE $m \leftarrow$ primeiro de $F$ na ordem $(\textsc{Chave}, o)$
+    \RETURN \textsc{DeveCeder}($p$, $m$)
+  \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+  \caption{FCFS}\label{alg:fcfs}
+  \begin{algorithmic}[1]
+    \STATE \textbf{função} \textsc{Chave}($p$): \textbf{retorne} $p.\mathit{chegada}$
+    \STATE \textbf{função} \textsc{DeveCeder}($p$, $m$): \textbf{retorne} $\textsc{Chave}(m) < \textsc{Chave}(p)$
+    \STATE \COMMENT{lote inteiro no ciclo 0: nunca cede}
+  \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+  \caption{SJN (SRTF no modo preemptivo)}\label{alg:sjn}
+  \begin{algorithmic}[1]
+    \STATE \textbf{função} \textsc{Chave}($p$): \textbf{retorne} $\max(0,\ p.\mathit{burst} - p.\mathit{executadas})$
+    \STATE \textbf{função} \textsc{DeveCeder}($p$, $m$): \textbf{retorne} $\textsc{Chave}(m) < \textsc{Chave}(p)$
+  \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+  \caption{Round Robin}\label{alg:rr}
+  \begin{algorithmic}[1]
+    \STATE \textbf{função} \textsc{Chave}($p$): \textbf{retorne} $0$ \COMMENT{só a ordem de entrada}
+    \STATE \textbf{função} \textsc{DeveCeder}($p$, $m$): \textbf{retorne} \TRUE
+  \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+  \caption{Prioridade (menor valor $=$ maior prioridade)}\label{alg:prioridade}
+  \begin{algorithmic}[1]
+    \STATE \textbf{função} \textsc{Chave}($p$): \textbf{retorne} $p.\mathit{prioridade}$
+    \STATE \textbf{função} \textsc{DeveCeder}($p$, $m$): \textbf{retorne} $\textsc{Chave}(m) \le \textsc{Chave}(p)$
+  \end{algorithmic}
+\end{algorithm}
+
+\begin{table}[htbp]
+  \caption{Critérios das políticas e consequência com todo o lote no ciclo 0}\label{tab:politicas}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Política & Cede o núcleo ao melhor da fila se & Consequência \\
+    \midrule
+    FCFS       & chegou antes                      & nunca preempta \\
+    SJN        & burst restante estritamente menor & SRTF $=$ SJN \\
+    RR         & há alguém esperando               & rodízio \\
+    Prioridade & prioridade maior ou igual         & rodízio na classe \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\columnwidth]{figuras/diag_escalonamento.pdf}
+  \caption{Operações do escalonador. A decisão de preempção é tomada pelo
+           núcleo ao fim de cada instrução.}
+  \label{fig:fluxo-escalonamento}
+\end{figure}
+
+\subsection{Modos não preemptivo e preemptivo}
+
+No modo não preemptivo, \textsc{Preemptar} sempre devolve falso, e o processo
+só deixa o núcleo ao executar HALT. No modo preemptivo, ao fim de cada
+instrução o núcleo verifica se a fatia atingiu o quantum $q$. Se o escalonador
+decidir pela preempção, o núcleo salva o contexto, reinsere o processo e
+despacha o próximo. Caso contrário, o quantum é renovado: trocar de contexto
+sem ninguém melhor esperando seria apenas sobrecarga.
+
+\subsection{Consequências das definições}
+
+Como o lote inteiro chega no ciclo~0, as definições têm consequências que a
+teoria prevê e que os experimentos confirmam.
+
+\emph{FCFS} é intrinsecamente não preemptivo. Nenhum processo chegou antes
+do que está em execução, de modo que respeitar o quantum sem mudar o critério
+de ordem não altera nenhuma decisão. Simetricamente, sem quantum o
+\emph{RR} se reduz ao FCFS, que é a definição clássica: RR é FCFS com
+preempção por tempo~\cite{tanenbaum2016}.
+
+No \emph{SJN preemptivo} (SRTF), os processos despachados no ciclo~0 são os de
+menor burst. O burst restante deles só diminui, enquanto o dos que esperam
+permanece constante. Portanto, nunca surge na fila um processo com restante
+estritamente menor, e o SRTF coincide com o SJN, propriedade conhecida para
+chegadas simultâneas.
+
+Na \emph{Prioridade preemptiva}, ceder a uma prioridade igual produz classes
+de prioridade com rodízio interno. Não há envelhecimento (\emph{aging}): como
+o lote é finito e não há chegadas, a espera de um processo é limitada pela
+soma dos bursts dos processos de prioridade maior ou igual. Não há, portanto,
+inanição indefinida.
+
+Os bursts usados pelo SJN são medidos no baseline (Seção~\ref{sec:metodologia}).
+Por isso, os resultados refletem a política em condições ideais de previsão.

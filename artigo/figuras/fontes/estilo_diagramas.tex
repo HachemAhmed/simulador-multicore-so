@@ -1,0 +1,19 @@
+% Estilo comum dos diagramas e fluxogramas (diag_*.tex). Monocromático, para
+% impressão IEEE em tons de cinza. Incluído por cada diagrama com \input.
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, shapes.misc, arrows.meta, positioning, calc, fit}
+\tikzset{
+  >={Latex[length=1.8mm, width=1.4mm]},
+  base/.style={draw=black!75, line width=0.6pt, align=center, font=\footnotesize, inner sep=3pt},
+  bloco/.style={base, rectangle, rounded corners=1.5pt, fill=black!4, minimum height=6mm, text width=#1},
+  bloco/.default=38mm,
+  decisao/.style={base, diamond, aspect=2.6, fill=white, inner sep=1pt, text width=#1},
+  decisao/.default=26mm,
+  terminal/.style={base, rounded rectangle, fill=black!12, minimum height=6mm, minimum width=24mm},
+  componente/.style={base, rectangle, fill=black!8, minimum height=10mm, text width=#1},
+  componente/.default=20mm,
+  seta/.style={->, draw=black!80, line width=0.6pt},
+  rotulo/.style={font=\scriptsize, fill=white, inner sep=1pt},
+}

@@ -10,7 +10,7 @@ OBJETOS  := $(FONTES:%.cpp=$(BUILD)/%.o)
 TESTES   := $(wildcard tests/*.cpp)
 BIN_TESTES := $(TESTES:tests/%.cpp=$(BUILD)/tests/%)
 
-.PHONY: all run test baseline lote experimentos graficos clean help
+.PHONY: all run test baseline lote experimentos graficos diagramas clean help
 
 all: $(TARGET)
 
@@ -47,6 +47,10 @@ experimentos:
 graficos:
 	python3 scripts/gerar_graficos.py
 
+# Fluxogramas e diagramas TikZ do artigo: artigo/figuras/diag_*.pdf
+diagramas:
+	./scripts/compilar_diagramas.sh
+
 clean:
 	rm -rf $(BUILD) $(TARGET)
 	$(MAKE) -C baseline clean
@@ -58,7 +62,8 @@ help:
 	@echo "make baseline  compila o baseline single-core (baseline/simulador)"
 	@echo "make lote      regenera lotes/experimento.lote (requer python3)"
 	@echo "make experimentos  roda a matriz de cenarios -> resultados/*.csv"
-	@echo "make graficos  gera artigo/figuras/*.pdf a partir de resultados/ (python3 + pdflatex)"
+	@echo "make graficos  gera artigo/figuras/fig_*.pdf a partir de resultados/ (python3 + pdflatex)"
+	@echo "make diagramas compila os fluxogramas TikZ em artigo/figuras/diag_*.pdf (pdflatex)"
 	@echo "make clean     remove binarios e build/"
 
 -include $(OBJETOS:.o=.d) $(BUILD)/src/main.d

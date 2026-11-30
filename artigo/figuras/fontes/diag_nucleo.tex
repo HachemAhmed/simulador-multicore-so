@@ -1,0 +1,41 @@
+% Fluxograma do ciclo de execução de um núcleo (seção de arquitetura, issue #24).
+\documentclass[border=2pt]{standalone}
+\input{estilo_diagramas}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[terminal] (ini) {ciclo $t$, núcleo $k$};
+  \node[decisao, below=of ini] (livre) {núcleo livre?\\ ($t \ge$ livre\_em)};
+  \node[bloco=30mm, right=of livre] (aguarda) {aguarda: instrução ou troca em andamento};
+  \node[decisao=30mm, below=of livre] (preempta) {preemptivo, fatia $\ge q$ e \texttt{preemptar}($p$)?};
+  \node[bloco=30mm, right=of preempta] (salva) {salva contexto de $p$ no PCB; \texttt{inserir}($p$)};
+  \node[decisao, below=of preempta] (sem) {núcleo sem processo?};
+  \node[bloco, below=of sem] (prox) {$p \leftarrow$ \texttt{proximo\_processo}()};
+  \node[decisao, below=of prox] (nulo) {fila vazia?};
+  \node[bloco=30mm, right=of nulo] (ocioso) {núcleo ocioso neste ciclo};
+  \node[bloco, below=of nulo] (restaura) {restaura contexto de $p$\\ (+ custo de troca)};
+  \node[bloco=44mm, below=of restaura] (exec) {executa 1 instrução de $p$:\\ busca, decodifica, executa\\
+                                               (1 ciclo/acesso + 50 por falta)};
+  \node[decisao, below=of exec] (fim) {HALT ou erro?};
+  \node[bloco=30mm, right=of fim] (termina) {registra término; libera a memória de $p$};
+  \node[terminal, below=of fim] (prox_nucleo) {próximo núcleo};
+
+  \draw[seta] (ini) -- (livre);
+  \draw[seta] (livre) -- node[rotulo, above] {não} (aguarda);
+  \draw[seta] (livre) -- node[rotulo, right] {sim} (preempta);
+  \draw[seta] (preempta) -- node[rotulo, above] {sim} (salva);
+  \draw[seta] (salva.south) |- ($(preempta.south)!0.5!(sem.north)$);
+  \draw[seta] (preempta) -- node[rotulo, right] {não} (sem);
+  \draw[seta] (sem) -- node[rotulo, right] {sim} (prox);
+  \draw[seta] (sem.west) -- ++(-5mm,0) node[rotulo, above, pos=0.5] {não} |- (exec.west);
+  \draw[seta] (prox) -- (nulo);
+  \draw[seta] (nulo) -- node[rotulo, above] {sim} (ocioso);
+  \draw[seta] (nulo) -- node[rotulo, right] {não} (restaura);
+  \draw[seta] (restaura) -- (exec);
+  \draw[seta] (exec) -- (fim);
+  \draw[seta] (fim) -- node[rotulo, above] {sim} (termina);
+  \draw[seta] (fim) -- node[rotulo, right] {não} (prox_nucleo);
+  \draw[seta] (termina.south) |- (prox_nucleo.east);
+  \draw[seta] (ocioso.east) -- ++(3mm,0) |- (prox_nucleo.east);
+  \draw[seta] (aguarda.east) -- ++(3mm,0) |- (prox_nucleo.east);
+\end{tikzpicture}
+\end{document}

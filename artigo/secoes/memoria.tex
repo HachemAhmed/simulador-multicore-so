@@ -1,19 +1,125 @@
 % Responsável: Thallys — issue #26
-% Pode ser escrita a partir do design, sem esperar a implementação.
-% Decisão de projeto: PAGINAÇÃO (modelo Tanenbaum), não segmentação.
-% Endereço de 16 bits = 10 bits de bloco + 6 bits de deslocamento;
-% 32 molduras de 64 palavras; tabela de molduras protegida por lock.
 \section{Gerência de Memória}\label{sec:memoria}
 
-\pendente{justificativa da interpretação: o objetivo do enunciado menciona
-``memória segmentada'', mas a especificação e a rubrica descrevem paginação
-(bloco + deslocamento, substituição FIFO/LRU).}
+\subsection{Paginação ou segmentação}
 
-\pendente{divisão dos bits do endereço e cálculo do endereço físico
-(figura com os campos de 10 e 6 bits e equação).}
+O objetivo do enunciado menciona ``memória segmentada''. A especificação
+detalhada, porém, descreve um endereço dividido em \emph{bloco} e
+\emph{deslocamento}, blocos de tamanho fixo e as políticas de substituição
+FIFO e LRU, e a rubrica avalia ``a divisão do endereçamento de bits, o
+mapeamento funcional de blocos e os algoritmos de substituição''. Esses
+elementos caracterizam a \textbf{paginação} no modelo de Tanenbaum. Na
+segmentação, os segmentos têm tamanho variável e dependem de uma tabela de
+segmentos com base e limite. Além disso, os algoritmos FIFO e LRU de
+substituição de páginas pressupõem unidades de tamanho fixo. Por isso, foi
+implementada a paginação, e a segmentação (ou a combinação segmentação com
+paginação) fica como trabalho futuro.
 
-\pendente{tabela de blocos por processo, tabela de molduras e lock.}
+\subsection{Divisão do endereço}
 
-\pendente{FIFO e LRU e a contagem de faltas de página; fluxograma do módulo.}
+A memória é acessada por palavras de 16 bits, como no baseline. O endereço
+lógico de 16 bits é dividido em um número de bloco de 10 bits e um
+deslocamento de 6 bits (Fig.~\ref{fig:endereco}):
+\begin{equation}
+  b = \lfloor e / 64 \rfloor = e \gg 6, \qquad d = e \bmod 64 = e \wedge \mathtt{0x3F},
+  \label{eq:decomposicao}
+\end{equation}
+o que dá 1024 blocos lógicos de 64 palavras por processo (64K palavras). A
+memória física padrão tem apenas 32 molduras (2048 palavras), menos que o
+espaço de um único processo, para forçar a substituição. A tabela de blocos
+do processo mapeia o bloco $b$ para a moldura $m$, e o endereço físico de 11
+bits é
+\begin{equation}
+  \mathit{físico} = m \times 64 + d. \label{eq:fisico}
+\end{equation}
 
-\pendente{segmentação como trabalho futuro (pode ir na Conclusão).}
+A ISA do baseline restringe os endereços efetivamente usados. LOAD e STORE
+endereçam 8 bits, de modo que os dados ficam nos blocos 0--3. JUMP endereça
+12 bits, de modo que o código pode ocupar os blocos 0--63. O lote de testes
+explora esses limites para criar programas cujo código salta por até 14 blocos.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\columnwidth]{figuras/diag_endereco.pdf}
+  \caption{Divisão do endereço lógico (10 bits de bloco e 6 de deslocamento)
+           e formação do endereço físico de 11 bits.}
+  \label{fig:endereco}
+\end{figure}
+
+\subsection{Estruturas de dados e paginação por demanda}
+
+Cada processo possui uma \emph{tabela de blocos} com 1024 entradas e uma
+\emph{área de troca}, que guarda a sua imagem lógica completa e faz o papel do
+disco. Cada entrada da tabela contém:
+\begin{itemize}
+  \item o bit de presença;
+  \item o número da moldura;
+  \item o bit de modificação (M);
+  \item o ciclo em que o bloco foi carregado, usado pelo FIFO;
+  \item o ciclo do último acesso, usado pelo LRU.
+\end{itemize}
+Uma \emph{tabela de molduras} global registra, para cada moldura, se está
+ocupada e qual par (processo, bloco) a ocupa.
+
+A paginação é por demanda. A carga do lote apenas preenche a área de troca, e
+cada bloco só vai para uma moldura na sua primeira referência. Essa primeira
+referência gera uma falta de página compulsória. A substituição é
+\emph{global}: a vítima pode pertencer a qualquer processo. Se a vítima
+estiver modificada, ela é copiada de volta para a área de troca do seu dono
+antes de a moldura ser reutilizada, e a presença dela é zerada na tabela do
+dono. A Fig.~\ref{fig:fluxo-memoria} mostra o fluxo de um acesso.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\columnwidth]{figuras/diag_memoria.pdf}
+  \caption{Fluxo de um acesso à memória paginada, com falta de página e
+           substituição.}
+  \label{fig:fluxo-memoria}
+\end{figure}
+
+\subsection{Concorrência}
+
+Como a memória é compartilhada pelos núcleos, toda tradução, falta de página e
+substituição é uma região crítica, protegida por um único \emph{mutex} sobre
+as tabelas. A escolha de um único \emph{lock} é deliberada. Uma substituição
+global altera a tabela de molduras \emph{e} a tabela de blocos de outro
+processo, e essas duas alterações precisam ser atômicas. Com um único
+\emph{lock} essa atomicidade é garantida sem risco de impasse
+(\emph{deadlock}) por ordem de aquisição. O preço é serializar os acessos,
+o que limitaria a escalabilidade de um sistema real. A correção sob
+concorrência foi testada com quatro \emph{threads} reais, cada uma fazendo
+20 mil acessos a 16 blocos (64 blocos para 32 molduras). Ao final, nenhum
+dado escrito foi perdido e as tabelas permaneceram mutuamente consistentes.
+
+\subsection{Políticas de substituição}
+
+O \textbf{FIFO} substitui o bloco carregado há mais tempo (menor ciclo de
+carga), independentemente do uso. O \textbf{LRU} substitui o bloco usado há
+mais tempo (menor ciclo de último acesso). Cada acesso recebe como marca o
+ciclo exato em que ocorre dentro da instrução, de modo que a busca e o acesso
+a dados de uma mesma instrução ficam ordenados. Nos dois casos, empates são
+resolvidos pela menor moldura, para manter o determinismo. Cada falta custa
+50 ciclos ao núcleo e é contabilizada por processo e no total.
+
+As duas políticas foram validadas com resultados clássicos
+(Tabela~\ref{tab:substituicao}). Com a sequência de referência de
+Silberschatz~\cite{silberschatz2018} e três molduras, obtêm-se 15 faltas no
+FIFO e 12 no LRU. A sequência de Belady exibe a anomalia no FIFO, que passa de
+9 para 10 faltas quando as molduras aumentam de 3 para 4. Isso não ocorre no
+LRU, que, por ser um algoritmo de pilha, nunca piora com mais
+molduras~\cite{tanenbaum2016}.
+
+\begin{table}[htbp]
+  \caption{Validação das políticas de substituição (faltas de página)}\label{tab:substituicao}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Sequência de referência & Molduras & FIFO & LRU \\
+    \midrule
+    7,0,1,2,0,3,0,4,2,3,0,3,2,1,2,0,1,7,0,1 & 3 & 15 & 12 \\
+    1,2,3,4,1,2,5,1,2,3,4,5 (Belady)        & 3 & 9  & 10 \\
+    1,2,3,4,1,2,5,1,2,3,4,5 (Belady)        & 4 & 10 & 8  \\
+    \bottomrule
+  \end{tabular}
+\end{table}

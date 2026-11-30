@@ -46,6 +46,17 @@ gráfico, altere `scripts/gerar_graficos.py`.
 | `fig_faltas_politicas` | faltas de página FIFO × LRU por política |
 | `fig_faltas_molduras`, `fig_makespan_molduras` | sensibilidade ao número de molduras (thrashing) |
 
+Os diagramas e fluxogramas (`figuras/diag_*.pdf`, já usados nas seções) são
+TikZ, com as fontes em `figuras/fontes/diag_*.tex` e o estilo comum em
+`estilo_diagramas.tex`. Para recompilar, use `make diagramas`.
+
+| Diagrama | Seção |
+|---|---|
+| `diag_arquitetura` | Arquitetura (visão geral) |
+| `diag_nucleo` | Arquitetura (ciclo de execução do núcleo) |
+| `diag_escalonamento` | Escalonamento |
+| `diag_endereco`, `diag_memoria` | Gerência de memória |
+
 ## Convenções
 
 - **Pendências:** use `\pendente{...}`, que aparece em vermelho no PDF. Antes da

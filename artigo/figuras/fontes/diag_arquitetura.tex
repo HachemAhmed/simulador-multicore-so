@@ -1,0 +1,36 @@
+% Arquitetura do simulador multicore (seção de arquitetura, issue #24).
+\documentclass[border=2pt]{standalone}
+\input{estilo_diagramas}
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 2mm]
+  \node[bloco=80mm] (lote) {\textbf{Lote inicial em disco}: programas (formato do baseline) + manifesto\\
+                             (prioridade, burst) $\rightarrow$ um PCB por programa, todos no ciclo 0};
+  \node[bloco=80mm, below=of lote] (fila) {\textbf{Fila de prontos global} (FCFS, SJN, RR ou Prioridade),\\
+                                           compartilhada pelos núcleos e protegida por \emph{mutex}};
+
+  \node[componente=22mm, below=9mm of fila.south west, anchor=north west, xshift=1mm] (n0)
+       {\textbf{Núcleo 0}\\ CPU: UC, ULA,\\ R0--R7, PC, IR};
+  \node[componente=22mm, right=3mm of n0] (n1) {\textbf{Núcleo 1}\\ CPU: UC, ULA,\\ R0--R7, PC, IR};
+  \node[right=1mm of n1, font=\normalsize] (pontos) {$\cdots$};
+  \node[componente=22mm, right=1mm of pontos] (nn) {\textbf{Núcleo $n{-}1$}\\ CPU: UC, ULA,\\ R0--R7, PC, IR};
+
+  \node[bloco=80mm, below=9mm of n0.south west, anchor=north west, xshift=-1mm] (mem)
+       {\textbf{Memória principal paginada} (única, compartilhada)\\
+        tabela de molduras (32 $\times$ 64 palavras) + \emph{mutex}\\
+        tabela de blocos e área de troca por processo \textbullet\ FIFO ou LRU};
+  \node[bloco=80mm, below=of mem] (met) {\textbf{Métricas}: por processo e por núcleo
+                                         $\rightarrow$ \texttt{resumo.csv}, \texttt{processos.csv}, \texttt{nucleos.csv}};
+
+  \draw[seta] (lote) -- node[rotulo, right] {carga (proibida após o início)} (fila);
+  \foreach \n in {n0, n1, nn} {
+    \draw[seta] ([xshift=-3mm]fila.south -| \n.north) -- ([xshift=-3mm]\n.north);
+    \draw[seta] ([xshift=3mm]\n.north) -- ([xshift=3mm]fila.south -| \n.north);
+    \draw[seta, <->] (\n.south) -- (\n.south |- mem.north);
+  }
+  % Rótulos só no núcleo 0 (os demais são iguais).
+  \node[font=\tiny, anchor=east] at ($([xshift=-3mm]n0.north)!0.5!([xshift=-3mm]fila.south -| n0.north)$) {despacho};
+  \node[font=\tiny, anchor=west] at ($([xshift=3mm]n0.north)!0.5!([xshift=3mm]fila.south -| n0.north)$) {preempção};
+  \node[font=\tiny, anchor=west] at ($(n0.south)!0.5!(n0.south |- mem.north)$) {\ barramento (endereço lógico)};
+  \draw[seta] (mem) -- (met);
+\end{tikzpicture}
+\end{document}

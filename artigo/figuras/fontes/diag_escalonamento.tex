@@ -1,0 +1,36 @@
+% Fluxograma das operações do escalonador (seção de escalonamento, issue #25).
+\documentclass[border=2pt]{standalone}
+\input{estilo_diagramas}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  % --- inserir e próximo_processo ---------------------------------------------
+  \node[terminal] (ins) {\texttt{inserir}($p$)};
+  \node[bloco=34mm, below=of ins] (ins_b) {acrescenta ($p$, ordem) à fila;\\ ordem $\leftarrow$ ordem + 1};
+  \node[terminal, right=10mm of ins] (prox) {\texttt{proximo\_processo}()};
+  \node[decisao=22mm, below=of prox] (vazia) {fila vazia?};
+  \node[bloco=34mm, below=of vazia] (rem) {remove e devolve o menor (\emph{chave}($p$), ordem)};
+  \node[bloco=14mm, right=4mm of vazia] (nulo) {nulo};
+  \draw[seta] (ins) -- (ins_b);
+  \draw[seta] (prox) -- (vazia);
+  \draw[seta] (vazia) -- node[rotulo, above] {sim} (nulo);
+  \draw[seta] (vazia) -- node[rotulo, right] {não} (rem);
+
+  % --- preemptar ---------------------------------------------------------------
+  \node[terminal, anchor=north] (pre) at ($(ins.center |- rem.south)!0.5!(rem.south) + (0,-9mm)$) {\texttt{preemptar}($p$, fatia)};
+  \node[decisao=28mm, below=of pre] (d1) {modo preemptivo?};
+  \node[decisao=28mm, below=of d1] (d2) {fatia $\ge q$?};
+  \node[decisao=28mm, below=of d2] (d3) {há processo na fila?};
+  \node[decisao=30mm, below=of d3] (d4) {\emph{deve\_ceder}($p$, melhor da fila)?};
+  \node[bloco=30mm, below=of d4] (sim) {\textbf{sim}: o núcleo salva o contexto de $p$ e chama \texttt{inserir}($p$)};
+  \node[bloco=31mm, right=7mm of d2] (nao) {\textbf{não}: $p$ continua; quantum renovado se fatia $\ge q$};
+  \draw[seta] (pre) -- (d1);
+  \draw[seta] (d1) -- node[rotulo, right] {sim} (d2);
+  \draw[seta] (d2) -- node[rotulo, right] {sim} (d3);
+  \draw[seta] (d3) -- node[rotulo, right] {sim} (d4);
+  \draw[seta] (d4) -- node[rotulo, right] {sim} (sim);
+  \draw[seta] (d1.east) -| node[rotulo, above, pos=0.25] {não} (nao.north);
+  \draw[seta] (d2) -- node[rotulo, above] {não} (nao);
+  \draw[seta] (d3.east) -| node[rotulo, above, pos=0.25] {não} ([xshift=-4mm]nao.south);
+  \draw[seta] (d4.east) -| node[rotulo, above, pos=0.25] {não} ([xshift=4mm]nao.south);
+\end{tikzpicture}
+\end{document}
