@@ -155,6 +155,21 @@ Manifesto (`lotes/*.lote`), uma linha por programa:
 continuam no formato do baseline (hex + `.data`), sem alteração, para que o
 baseline leia os mesmos arquivos.
 
+## Lote de experimentos e baseline (#18, #19, #20)
+
+- `lotes/experimento.lote`: 15 programas gerados por `scripts/gerar_lote.py`
+  (`make lote`). São de 4 tipos: curtos (os jobs originais), CPU-bound, com
+  localidade e sem localidade. Somam 83 blocos lógicos para 32 molduras, e a
+  tabela está em `lotes/experimento.md`. O burst de cada programa é **medido**
+  no baseline.
+- Baseline: `baseline/simulador lotes/experimento.lote [dir_saida]` lê o mesmo
+  manifesto e grava os mesmos CSVs, com `rotulo=baseline` e os tempos
+  acumulados ao longo do lote.
+- `tests/test_integracao.cpp` roda as 48 combinações (1, 2 e 4 núcleos ×
+  4 políticas × 2 modos × FIFO/LRU) e exige, para cada processo, o mesmo
+  número de instruções do baseline e os mesmos registradores finais em todas
+  as configurações.
+
 ## Como desenvolver com mocks
 
 - **Núcleo e métricas (Lucas):** use `EscalonadorMock`

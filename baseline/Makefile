@@ -31,6 +31,7 @@ COMMON_SRCS := \
     $(REG_DIR)/register_table.cpp \
     $(ULA_DIR)/ula.cpp \
     $(LOADER_DIR)/batch_manager.cpp \
+    $(LOADER_DIR)/exportador_csv.cpp \
     $(LOADER_DIR)/clock_core.cpp \
     $(LOADER_DIR)/metrics.cpp \
     $(LOADER_DIR)/parser.cpp \

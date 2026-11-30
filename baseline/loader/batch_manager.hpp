@@ -1,6 +1,7 @@
 #ifndef BATCH_MANAGER_HPP
 #define BATCH_MANAGER_HPP
 
+#include "clock_types.hpp"
 #include <vector>
 #include <string>
 
@@ -10,8 +11,9 @@
  */
 class BatchManager {
 public:
-    // Executa uma lista sequencial de arquivos de jobs em lote
-    static void executarLote(const std::vector<std::string>& listaArquivosJobs);
+    // Executa uma lista sequencial de arquivos de jobs em lote e devolve as
+    // metricas de cada job, na ordem do lote (usadas pelo exportador CSV, #18)
+    static std::vector<JobMetrics> executarLote(const std::vector<std::string>& listaArquivosJobs);
 };
 
 #endif // BATCH_MANAGER_HPP
