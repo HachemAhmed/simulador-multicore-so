@@ -1,0 +1,277 @@
+// CPU-bound: 150 iteracoes x 10 operacoes na ULA
+// Gerado por scripts/gerar_lote.py: nao editar a mao.
+// Blocos logicos usados: 2 (0, 4)
+1010
+1111
+1312
+7305
+8100
+F000
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+0000 // vazio
+2221
+6421
+5542
+4621
+2221
+6421
+5542
+4621
+2221
+6421
+4331
+3312
+8003
+
+.data
+10 0000
+11 0001
+12 0096

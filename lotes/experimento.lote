@@ -1,0 +1,17 @@
+# Lote dos experimentos (#19). Gerado por scripts/gerar_lote.py: nao editar a mao.
+# programa  prioridade (menor = maior)  burst (instrucoes, medido no baseline)
+programas/job1_soma.txt                2  5
+programas/job2_vetor.txt               1  6
+programas/job3_loop.txt                0  17
+programas/experimento/cpu_a.txt        2  525
+programas/experimento/cpu_b.txt        1  885
+programas/experimento/cpu_c.txt        3  2255
+programas/experimento/local_a.txt      1  665
+programas/experimento/local_b.txt      2  1325
+programas/experimento/local_c.txt      3  2205
+programas/experimento/espalhado_a.txt  0  1085
+programas/experimento/espalhado_b.txt  1  1765
+programas/experimento/espalhado_c.txt  2  1505
+programas/experimento/espalhado_d.txt  3  2605
+programas/experimento/misto_a.txt      0  1305
+programas/experimento/misto_b.txt      2  915

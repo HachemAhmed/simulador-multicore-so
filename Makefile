@@ -10,7 +10,7 @@ OBJETOS  := $(FONTES:%.cpp=$(BUILD)/%.o)
 TESTES   := $(wildcard tests/*.cpp)
 BIN_TESTES := $(TESTES:tests/%.cpp=$(BUILD)/tests/%)
 
-.PHONY: all run test baseline clean help
+.PHONY: all run test baseline lote clean help
 
 all: $(TARGET)
 
@@ -35,6 +35,10 @@ test: $(BIN_TESTES)
 baseline:
 	$(MAKE) -C baseline
 
+# Regenera o lote de experimentos (programas + manifesto com bursts medidos no baseline)
+lote: baseline
+	python3 scripts/gerar_lote.py
+
 clean:
 	rm -rf $(BUILD) $(TARGET)
 	$(MAKE) -C baseline clean
@@ -44,6 +48,7 @@ help:
 	@echo "make test      compila e roda os testes de tests/"
 	@echo "make run       roda com config/padrao.cfg"
 	@echo "make baseline  compila o baseline single-core (baseline/simulador)"
+	@echo "make lote      regenera lotes/experimento.lote (requer python3)"
 	@echo "make clean     remove binarios e build/"
 
 -include $(OBJETOS:.o=.d) $(BUILD)/src/main.d

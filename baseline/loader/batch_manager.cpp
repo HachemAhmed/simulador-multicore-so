@@ -41,8 +41,9 @@ const uint32_t LIMITE_INSTRUCOES_POR_JOB = 1000000;
 
 } // namespace
 
-void BatchManager::executarLote(const std::vector<std::string>& listaArquivosJobs) {
+std::vector<JobMetrics> BatchManager::executarLote(const std::vector<std::string>& listaArquivosJobs) {
     CPU cpu;
+    std::vector<JobMetrics> metricasDoLote;
 
     std::cout << "===================================================" << std::endl;
     std::cout << "[SIMULADOR RISC 16-BITS] - EXECUCAO EM LOTE" << std::endl;
@@ -57,6 +58,11 @@ void BatchManager::executarLote(const std::vector<std::string>& listaArquivosJob
         if (!JobParser::carregarArquivo(caminho, job)) {
             std::cout << "[LOTE] Falha ao ler o job " << idJob << ": " << caminho
                       << " (job ignorado)" << std::endl;
+            JobMetrics falha{};
+            falha.idJob = idJob;
+            falha.nomeJob = caminho;
+            falha.erroKernel = true;
+            metricasDoLote.push_back(falha);
             continue;
         }
 
@@ -147,7 +153,10 @@ void BatchManager::executarLote(const std::vector<std::string>& listaArquivosJob
         const JobMetrics metricas = MetricsTracker::obterMetricas();
         Reporter::exibirTerminal(metricas);
         Reporter::salvarOutputDat(ARQUIVO_SAIDA, metricas);
+        metricasDoLote.push_back(metricas);
 
         std::cout << "===================================================" << std::endl;
     }
+
+    return metricasDoLote;
 }
