@@ -9,6 +9,7 @@
 #include "memoria/memoria.hpp"
 #include "memoria/memoria_mock.hpp"
 #include "metricas/formato_csv.hpp"
+#include "verifica.hpp"
 
 #include <cstdio>
 #include <fstream>
@@ -16,15 +17,6 @@
 #include <string>
 #include <vector>
 
-static int falhas = 0;
-
-#define VERIFICA(cond)                                                              \
-    do {                                                                            \
-        if (!(cond)) {                                                              \
-            std::cerr << "FALHOU " << __FILE__ << ":" << __LINE__ << ": " #cond "\n"; \
-            ++falhas;                                                               \
-        }                                                                           \
-    } while (0)
 
 // Barramento de teste: liga a CPU a um processo da MemoriaMock e conta acessos.
 class BarramentoTeste : public BarramentoMemoria {
@@ -139,10 +131,5 @@ int main() {
     testa_escalonador_mock();
     testa_cpu_com_memoria_mock();
     testa_formato_csv();
-    if (falhas) {
-        std::cerr << falhas << " verificacao(oes) falharam\n";
-        return 1;
-    }
-    std::cout << "test_interfaces: todos os testes passaram\n";
-    return 0;
+    return resultado_dos_testes("test_interfaces");
 }

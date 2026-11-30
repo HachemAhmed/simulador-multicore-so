@@ -144,12 +144,24 @@ baseline leia os mesmos arquivos.
   escalonador.
 - **Testes:** cada `tests/*.cpp` vira um executável rodado por `make test`.
 
-## Pontos em aberto, para o time confirmar
+## Modelo de execução (decidido no #3)
 
-1. `custo_troca_contexto = 1` é um chute razoável. Variar o valor nos
-   experimentos ajuda a discutir o custo do RR com quantum pequeno.
-2. **Falta de página paralisa o núcleo:** o processo não vai para uma fila de
-   bloqueados. É uma simplificação a declarar no artigo.
-3. **Execução em lockstep num laço único, ou uma `std::thread` por núcleo com
-   barreira a cada ciclo.** As duas opções cumprem o determinismo; a
-   escolha é do Lucas (#3). O mutex da memória vale para os dois casos.
+- **Lockstep num laço único:** a cada ciclo, os núcleos são visitados em ordem
+  de id. Isso garante o determinismo que o enunciado exige. Uma thread por
+  núcleo tornaria a ordem dos acessos à memória (e, com ela, o FIFO/LRU)
+  dependente do escalonamento do sistema hospedeiro. O mutex da memória
+  continua lá, e a `Memoria` é testada com threads reais (#15).
+- **Instrução:** custa a soma dos seus acessos (busca + LOAD/STORE) mais 50
+  ciclos por falta de página. O núcleo fica ocupado durante esse custo. A
+  falta de página paralisa o núcleo (não há fila de bloqueados), o que é uma
+  simplificação declarada no artigo.
+- **Troca de contexto:** cada despacho de processo num núcleo custa
+  `custo_troca_contexto` e conta em `trocas_contexto`, inclusive o primeiro
+  despacho. Por isso, `trocas = processos + preempções`.
+- **Quantum:** ao fim da fatia, o núcleo pergunta `preemptar()`. Se a resposta
+  for não (por exemplo, a fila está vazia), o quantum é renovado.
+- **Salto de ciclos:** quando nenhum núcleo pode mudar de estado, o relógio
+  salta até o próximo núcleo ficar livre. O resultado é idêntico ao de
+  avançar ciclo a ciclo.
+- **Processo com erro** (opcode inválido, mais de 1.000.000 de instruções):
+  é abortado sem derrubar o lote, como no baseline.
