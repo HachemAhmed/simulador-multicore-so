@@ -42,6 +42,7 @@ MetricasExecucao calcular_metricas(const ResultadoSimulacao& r) {
         l.rotulo = rotulo;
         l.nucleo = e.id;
         l.ciclos_ocupado = e.ciclos_ocupado;
+        l.ciclos_disco = e.ciclos_disco;
         l.ciclos_troca_contexto = e.ciclos_troca_contexto;
         l.ciclos_ocioso = e.ciclos_ocioso;
         l.eficiencia = r.makespan ? static_cast<double>(e.ciclos_ocupado) / static_cast<double>(r.makespan) : 0.0;
@@ -72,6 +73,7 @@ MetricasExecucao calcular_metricas(const ResultadoSimulacao& r) {
     s.throughput = makespan > 0 ? concluidos * 1000.0 / makespan : 0.0;
     s.trocas_contexto = trocas;
     s.faltas_pagina = r.faltas_pagina;
+    s.molduras = c.molduras;
     return m;
 }
 

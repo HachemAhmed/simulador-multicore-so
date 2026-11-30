@@ -29,6 +29,23 @@ Para montar o projeto no Overleaf:
 | `secoes/resultados.tex` | Resultados e Discussão | Ahmed | #28 |
 | `secoes/conclusao.tex` | Conclusão | Ahmed | #29 |
 
+## Figuras geradas
+
+`make experimentos && make graficos` (na raiz) regenera `resultados/*.csv`, os
+gráficos `figuras/fig_*.pdf` (com as fontes pgfplots em `figuras/fontes/`) e
+`figuras/tabela_resumo.tex`. Nada disso deve ser editado à mão. Para mudar um
+gráfico, altere `scripts/gerar_graficos.py`.
+
+| Figura | O que mostra |
+|---|---|
+| `fig_espera_politicas`, `fig_retorno_politicas` | espera e retorno por política, NP × preemptivo, com o baseline de referência |
+| `fig_speedup_nucleos` | speedup sobre o baseline × núcleos (1024 × 32 molduras) |
+| `fig_utilizacao_nucleos`, `fig_throughput_nucleos` | utilização útil e throughput × núcleos |
+| `fig_eficiencia_nucleos` | eficiência de cada núcleo por política (4 núcleos) |
+| `fig_quantum_espera`, `fig_quantum_trocas` | efeito do quantum no RR e na Prioridade |
+| `fig_faltas_politicas` | faltas de página FIFO × LRU por política |
+| `fig_faltas_molduras`, `fig_makespan_molduras` | sensibilidade ao número de molduras (thrashing) |
+
 ## Convenções
 
 - **Pendências:** use `\pendente{...}`, que aparece em vermelho no PDF. Antes da

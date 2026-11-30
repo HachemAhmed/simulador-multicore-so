@@ -62,6 +62,9 @@ void aplicar_parametro(Config& c, const std::string& chave_bruta, const std::str
         if (v == "fifo") c.substituicao = PoliticaSubstituicaoTipo::FIFO;
         else if (v == "lru") c.substituicao = PoliticaSubstituicaoTipo::LRU;
         else throw std::runtime_error("config: substituicao invalida (fifo|lru): " + valor);
+    } else if (chave == "molduras") {
+        c.molduras = static_cast<uint32_t>(ler_inteiro(chave, valor, 1));
+        if (c.molduras > 1024) throw std::runtime_error("config: molduras deve ser <= 1024 (64K palavras)");
     } else if (chave == "custo_acesso_ram") {
         c.custo_acesso_ram = ler_inteiro(chave, valor, 0);
     } else if (chave == "custo_acesso_disco") {
@@ -117,5 +120,7 @@ std::string para_texto(PoliticaSubstituicaoTipo p) {
 std::string rotulo_padrao(const Config& c) {
     std::string r = "mc_n" + std::to_string(c.nucleos) + "_" + para_texto(c.escalonador);
     r += c.preemptivo ? "_preemptivo_q" + std::to_string(c.quantum) : "_naopreemptivo";
-    return r + "_" + para_texto(c.substituicao);
+    r += "_" + para_texto(c.substituicao);
+    if (c.molduras != Config{}.molduras) r += "_m" + std::to_string(c.molduras);
+    return r;
 }

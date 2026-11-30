@@ -10,7 +10,7 @@ OBJETOS  := $(FONTES:%.cpp=$(BUILD)/%.o)
 TESTES   := $(wildcard tests/*.cpp)
 BIN_TESTES := $(TESTES:tests/%.cpp=$(BUILD)/tests/%)
 
-.PHONY: all run test baseline lote clean help
+.PHONY: all run test baseline lote experimentos graficos clean help
 
 all: $(TARGET)
 
@@ -39,6 +39,14 @@ baseline:
 lote: baseline
 	python3 scripts/gerar_lote.py
 
+# Matriz de cenários do artigo (#22): grava resultados/*.csv
+experimentos:
+	./scripts/rodar_experimentos.sh
+
+# Gráficos do artigo (#23): artigo/figuras/*.pdf a partir de resultados/
+graficos:
+	python3 scripts/gerar_graficos.py
+
 clean:
 	rm -rf $(BUILD) $(TARGET)
 	$(MAKE) -C baseline clean
@@ -49,6 +57,8 @@ help:
 	@echo "make run       roda com config/padrao.cfg"
 	@echo "make baseline  compila o baseline single-core (baseline/simulador)"
 	@echo "make lote      regenera lotes/experimento.lote (requer python3)"
+	@echo "make experimentos  roda a matriz de cenarios -> resultados/*.csv"
+	@echo "make graficos  gera artigo/figuras/*.pdf a partir de resultados/ (python3 + pdflatex)"
 	@echo "make clean     remove binarios e build/"
 
 -include $(OBJETOS:.o=.d) $(BUILD)/src/main.d

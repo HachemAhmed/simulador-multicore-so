@@ -40,8 +40,11 @@ da issue responsável. Para encontrá-los: `grep -rn NaoImplementado src`.
   troca do dono. Os empates no FIFO e no LRU vão para a menor moldura.
   Validação: a sequência clássica de Silberschatz com 3 molduras dá
   FIFO = 15 faltas e LRU = 12; a anomalia de Belady aparece no FIFO
-  (9 → 10 faltas ao passar de 3 para 4 molduras) e não aparece no LRU. O enunciado fala em "memória segmentada", mas a rubrica
-  descreve paginação. O artigo justifica a escolha e cita segmentação como
+  (9 → 10 faltas ao passar de 3 para 4 molduras) e não aparece no LRU.
+  O número de molduras é configurável (`molduras`, padrão 32) para a
+  análise de sensibilidade dos experimentos.
+  O enunciado fala em "memória segmentada", mas a rubrica descreve
+  paginação. O artigo justifica a escolha e cita segmentação como
   trabalho futuro.
 - **Modelo de custo** (o mesmo do baseline, para a comparação ser justa):
   - 1 ciclo por acesso à RAM, inclusive a busca da instrução;
@@ -107,11 +110,15 @@ Todos os tempos estão em ciclos.
 | espera de *i* | `retorno_i − execucao_i` (fila de prontos + sobrecarga de troca) |
 | tempo médio de espera / retorno | média sobre os processos do lote |
 | makespan | `max(termino_i)` |
-| utilização média da CPU | `Σ ciclos_ocupado_n / (N × makespan)` |
+| utilização média da CPU | `Σ ciclos_ocupado_n / (N × makespan)` (só trabalho útil) |
 | eficiência do núcleo *n* | `ciclos_ocupado_n / makespan` |
 | throughput global | `processos / makespan × 1000` (processos por mil ciclos) |
 
-Invariante de cada núcleo: `ocupado + troca_contexto + ocioso = makespan`.
+Invariante de cada núcleo: `ocupado + disco + troca_contexto + ocioso = makespan`.
+Os ciclos parados à espera do disco (faltas de página; no baseline, a carga
+de cada job) entram no tempo de execução do processo, mas **não** na
+utilização. É assim que o thrashing aparece como queda de utilização útil,
+como no modelo de Tanenbaum.
 
 ## Formato dos logs (CSV), igual para o multicore e o baseline
 
@@ -120,9 +127,10 @@ mesmo arquivo (`#include "../src/metricas/formato_csv.hpp"`). O simulador
 **acrescenta** linhas a três arquivos em `dir_saida/`, e a coluna `rotulo` liga
 as linhas de uma mesma execução.
 
-- **resumo.csv:** `rotulo,versao,lote,nucleos,escalonador,modo,quantum,substituicao,processos,makespan,espera_media,retorno_medio,utilizacao_cpu,throughput,trocas_contexto,faltas_pagina`
+- **resumo.csv:** `rotulo,versao,lote,nucleos,escalonador,modo,quantum,substituicao,processos,makespan,espera_media,retorno_medio,utilizacao_cpu,throughput,trocas_contexto,faltas_pagina,molduras`
+  (`molduras = 0` no baseline, que não pagina)
 - **processos.csv:** `rotulo,pid,nome,prioridade,burst_estimado,instrucoes,chegada,inicio,termino,execucao,espera,retorno,preempcoes,faltas_pagina,erro`
-- **nucleos.csv:** `rotulo,nucleo,ciclos_ocupado,ciclos_troca_contexto,ciclos_ocioso,eficiencia,processos_atendidos,trocas_contexto`
+- **nucleos.csv:** `rotulo,nucleo,ciclos_ocupado,ciclos_disco,ciclos_troca_contexto,ciclos_ocioso,eficiencia,processos_atendidos,trocas_contexto`
 
 Para preencher o baseline (#18), use `versao=baseline`, `nucleos=1`,
 `escalonador=fcfs` (o lote sequencial é um FCFS), `modo=nao_preemptivo`,
@@ -143,10 +151,11 @@ sobrescrita na linha de comando:
 | `preemptivo` | `sim`, `nao` | `nao` |
 | `quantum` | ciclos, ≥ 1 | 20 |
 | `substituicao` | `fifo`, `lru` | `lru` |
+| `molduras` | 1 a 1024 (molduras de 64 palavras) | 32 |
 | `custo_acesso_ram` / `custo_acesso_disco` / `custo_troca_contexto` | ciclos | 1 / 50 / 1 |
 | `lote` | caminho do manifesto | `lotes/exemplo.lote` |
 | `dir_saida` | diretório dos CSVs | `resultados` |
-| `rotulo` | texto, sem vírgula | gerado, ex.: `mc_n4_rr_preemptivo_q20_lru` |
+| `rotulo` | texto, sem vírgula | gerado, ex.: `mc_n4_rr_preemptivo_q20_lru` (com `_m<N>` se `molduras` ≠ 32) |
 
 ## Formato do lote
 

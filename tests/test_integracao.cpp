@@ -75,7 +75,7 @@ int main() {
                         faltas_processos += p.faltas_pagina;
                     }
                     for (const auto& n : r.nucleos) {
-                        VERIFICA(n.ciclos_ocupado + n.ciclos_troca_contexto + n.ciclos_ocioso == r.makespan);
+                        VERIFICA(n.ciclos_ocupado + n.ciclos_disco + n.ciclos_troca_contexto + n.ciclos_ocioso == r.makespan);
                     }
                     VERIFICA(faltas_processos == r.faltas_pagina);
                     VERIFICA(r.faltas_pagina >= 83); // pelo menos 1 falta por bloco lógico distinto do lote

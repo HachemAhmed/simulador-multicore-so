@@ -43,7 +43,7 @@ std::string csv(const MetricasExecucao& m) {
 
 void verifica_invariante_nucleos(const ResultadoSimulacao& r) {
     for (const auto& n : r.nucleos) {
-        VERIFICA(n.ciclos_ocupado + n.ciclos_troca_contexto + n.ciclos_ocioso == r.makespan);
+        VERIFICA(n.ciclos_ocupado + n.ciclos_disco + n.ciclos_troca_contexto + n.ciclos_ocioso == r.makespan);
     }
 }
 
