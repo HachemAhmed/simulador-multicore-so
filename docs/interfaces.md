@@ -35,7 +35,12 @@ da issue responsável. Para encontrá-los: `grep -rn NaoImplementado src`.
   A memória física tem **32 molduras** (2048 palavras), menor que o espaço
   lógico. Há uma tabela de blocos por processo e uma tabela de molduras
   compartilhada protegida por mutex. A paginação é por demanda, com área de
-  troca por processo. O enunciado fala em "memória segmentada", mas a rubrica
+  troca por processo. A substituição é **global**: a vítima pode ser de
+  qualquer processo, e um bloco modificado é gravado de volta na área de
+  troca do dono. Os empates no FIFO e no LRU vão para a menor moldura.
+  Validação: a sequência clássica de Silberschatz com 3 molduras dá
+  FIFO = 15 faltas e LRU = 12; a anomalia de Belady aparece no FIFO
+  (9 → 10 faltas ao passar de 3 para 4 molduras) e não aparece no LRU. O enunciado fala em "memória segmentada", mas a rubrica
   descreve paginação. O artigo justifica a escolha e cita segmentação como
   trabalho futuro.
 - **Modelo de custo** (o mesmo do baseline, para a comparação ser justa):
