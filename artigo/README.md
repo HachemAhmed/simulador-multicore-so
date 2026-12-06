@@ -7,9 +7,10 @@ exigido pelo enunciado.
 ## Compilar
 
 `make artigo` (na raiz) gera `artigo/main.pdf`, que é o PDF de entrega. É
-preciso ter `texlive-publishers` e `texlive-science` instalados: eles trazem a
-classe e o estilo IEEEtran e o pacote `algorithmic`. O mesmo fonte compila no
-Overleaf.
+preciso ter `texlive-publishers`, `texlive-science` e
+`texlive-lang-portuguese` instalados: eles trazem a classe e o estilo IEEEtran,
+o pacote `algorithmic` e os padrões de hifenização do português. O mesmo fonte
+compila no Overleaf.
 
 ## Onde editar
 

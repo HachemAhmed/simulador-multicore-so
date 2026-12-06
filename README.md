@@ -112,7 +112,8 @@ make artigo         # PDF final do artigo -> artigo/main.pdf
 
 Para compilar o artigo localmente, são necessários os pacotes LaTeX do IEEE e o
 de algoritmos (no Ubuntu/Debian: `sudo apt install texlive-publishers
-texlive-science`). Outra opção é enviar a pasta `artigo/` para o Overleaf.
+texlive-science texlive-lang-portuguese`). Outra opção é enviar a pasta
+`artigo/` para o Overleaf.
 
 A simulação é determinística: os CSVs gerados são idênticos aos versionados
 no repositório. Os PDFs também são, desde que compilados com a mesma versão do
